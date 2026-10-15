@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Jintao Guo - CV</title>
+<meta name="theme-color" content="#efeaf4" />
+<style>
+  /* ===================== 设计令牌（紫色系 · 参考港中深官方模板 #800080/#333333） ===================== */
+  :root{
+    --ink:#2b2733;          /* 姓名、条目标题 */
+    --ink-2:#3f3a47;        /* 正文 */
+    --muted:#6b6577;        /* 次要信息 */
+    --faint:#928c9e;        /* 日期 */
+
+    --accent:#6d2f92;       /* 主紫：节标题、标签 */
+    --accent-strong:#57216f;/* 深紫：数字、强调 */
+    --accent-2:#8a4fb5;     /* 亮紫：图标、装饰 */
+    --accent-soft:#f5f0f9;  /* 淡紫底纹 */
+    --accent-line:#ddcfe9;  /* 淡紫线 */
+
+    --hair:#e6e1ec;
+    --hair-2:#f0edf4;
+
+    --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+            "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC",
+            "Microsoft YaHei", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+
+  body{
+    background:#eceaf0;
+    color:var(--ink-2);
+    font-family:var(--font);
+    font-size:12px;              /* ≈9pt，对齐官方模板正文规格 */
+    line-height:1.48;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    text-rendering:optimizeLegibility;
+    font-feature-settings:"kern" 1, "liga" 1, "tnum" 0;
+  }
+
+  ::selection{ background:rgba(138,79,181,.22); }
+
+  /* ===================== 双语显示 ===================== */
+  .lang-zh{ display:none; }
+  body.zh .lang-en{ display:none; }
+  body.zh .lang-zh{ display:revert; }
+
+  /* 中文排版微调：中文字形密度高，字号略放大 */
+  body.zh{ font-size:12.2px; }
+  body.zh li{ line-height:1.5; }
+
+  /* ===================== 工具栏（仅屏幕） ===================== */
+  .toolbar{
+    position:fixed;
+    top:18px;
+    right:18px;
+    z-index:60;
+    display:flex;
+    gap:8px;
+  }
+  .tb-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:8px 16px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.7);
+    background:rgba(255,255,255,.86);
+    backdrop-filter:blur(12px) saturate(180%);
+    -webkit-backdrop-filter:blur(12px) saturate(180%);
+    color:var(--muted);
+    font-family:inherit;
+    font-size:12.5px;
+    font-weight:650;
+    letter-spacing:.01em;
+    cursor:pointer;
+    text-decoration:none;
+    box-shadow:0 6px 20px -8px rgba(60,30,90,.40), 0 1px 2px rgba(60,30,90,.10);
+    transition:transform .18s cubic-bezier(.2,.7,.3,1),
+               color .18s, border-color .18s, background .18s, box-shadow .18s;
+  }
+  .tb-btn:hover{
+    transform:translateY(-1px);
+    color:var(--accent);
+    border-color:var(--accent-line);
+    background:#fff;
+    box-shadow:0 10px 26px -10px rgba(60,30,90,.45);
+  }
+  .tb-btn:active{ transform:translateY(0) scale(.98); }
+  .tb-btn.primary{
+    background:linear-gradient(160deg, #7b3aa5, #4f1c68);
+    border-color:transparent;
+    color:#fff;
+    box-shadow:0 8px 22px -10px rgba(79,28,104,.85);
+  }
+  .tb-btn.primary:hover{
+    color:#fff;
+    background:linear-gradient(160deg, #8747b1, #451a5c);
+    border-color:transparent;
+  }
+
+  /* ===================== A4 页面 ===================== */
+  .page{
+    width:210mm;
+    min-height:297mm;
+    margin:16px auto;
+    padding:11mm 18mm 10mm;
+    background:#fff;
+    border-radius:6px;
+    box-shadow:
+      0 1px 2px rgba(50,25,80,.06),
+      0 22px 48px -24px rgba(50,25,80,.34),
+      0 6px 16px -10px rgba(50,25,80,.18);
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+
+  /* ===================== 页眉 ===================== */
+  header{
+    position:relative;
+    text-align:center;
+    padding-bottom:11px;
+  }
+  header::after{
+    content:"";
+    position:absolute;
+    left:0; right:0; bottom:0;
+    height:2px;
+    background:linear-gradient(90deg,
+      transparent 0%,
+      var(--accent-line) 12%,
+      var(--accent) 38%,
+      var(--accent-2) 62%,
+      var(--accent-line) 88%,
+      transparent 100%);
+    border-radius:2px;
+  }
+
+  h1{
+    margin:0 0 6px;
+    font-size:25px;
+    font-weight:800;
+    letter-spacing:.06em;
+    line-height:1.15;
+    color:var(--ink);
+  }
+
+  .role{
+    margin-bottom:8px;
+    font-size:12.5px;
+    font-weight:650;
+    letter-spacing:.02em;
+    color:var(--accent);
+  }
+
+  .contact{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    align-items:center;
+    gap:2px 0;
+    font-size:11.5px;
+    color:var(--muted);
+  }
+  .ci{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    padding:0 9px;
+    position:relative;
+  }
+  .ci + .ci::before{
+    content:"";
+    position:absolute;
+    left:0; top:50%;
+    width:1px; height:9px;
+    transform:translateY(-50%);
+    background:var(--hair);
+  }
+  .ci svg{
+    width:11px; height:11px;
+    flex:0 0 auto;
+    stroke:var(--accent-2);
+    stroke-width:2;
+    fill:none;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    opacity:.9;
+  }
+  .ci b{ color:var(--ink-2); font-weight:650; }
+  .ci a{ color:inherit; text-decoration:none; }
+  .ci a:hover{ color:var(--accent); text-decoration:underline; }
+
+  /* ===================== 断词保护 ===================== */
+  .nb{ white-space:nowrap; }
+
+  /* ===================== 章节 ===================== */
+  section{
+    margin-top:8px;
+    break-inside:avoid;
+    page-break-inside:avoid;
+  }
+
+  h2{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    margin:0 0 6px;
+    padding-bottom:4px;
+    font-size:12.5px;
+    font-weight:800;
+    letter-spacing:.16em;
+    color:var(--accent);
+    text-transform:uppercase;
+    border-bottom:1px solid var(--hair);
+  }
+  h2::before{
+    content:"";
+    width:4px; height:12px;
+    border-radius:2px;
+    background:linear-gradient(180deg, var(--accent-2), var(--accent));
+    flex:0 0 auto;
+  }
+  h2::after{
+    content:"";
+    flex:1;
+    height:1px;
+    margin-left:2px;
+    background:linear-gradient(90deg, var(--hair), transparent);
+  }
+
+  /* ===================== 条目 ===================== */
+  .entry{ margin-bottom:7px; }
+  .entry:last-child{ margin-bottom:0; }
+
+  .entry-head{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    /* 不整体换行：空间不足时标题在内部折行，日期始终钉在第一行右侧 */
+    flex-wrap:nowrap;
+  }
+
+  .entry-title{
+    flex:1 1 auto;
+    min-width:0;
+    font-size:13px;
+    font-weight:750;
+    letter-spacing:-.005em;
+    line-height:1.35;
+    color:var(--ink);
+    text-wrap:balance;
+  }
+  .entry-title .inst{
+    font-weight:750;
+  }
+  .entry-title .college{
+    font-weight:600;
+    color:var(--ink-2);
+  }
+
+  .entry-role{
+    flex:0 0 auto;
+    font-size:11.5px;
+    font-weight:650;
+    color:var(--accent);
+    white-space:nowrap;
+  }
+
+  .entry-date{
+    flex:0 0 auto;
+    margin-left:auto;
+    font-size:11.5px;
+    font-weight:600;
+    color:var(--faint);
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+    letter-spacing:.01em;
+  }
+
+  .entry-sub{
+    margin:2px 0 3px;
+    font-size:11px;
+    line-height:1.5;
+    color:var(--muted);
+    text-wrap:balance;
+  }
+  .entry-sub a{ color:inherit; text-decoration:underline; text-decoration-color:var(--accent-line); text-underline-offset:2px; }
+  .entry-sub a:hover{ color:var(--accent); text-decoration-color:var(--accent-2); }
+  .entry-sub .sep{
+    display:inline-block;
+    margin:0 8px;
+    color:var(--accent-line);
+    font-weight:400;
+  }
+
+  /* ===================== 列表 ===================== */
+  ul{
+    margin:3px 0 0;
+    padding:0;
+    list-style:none;
+  }
+  li{
+    position:relative;
+    padding-left:13px;
+    margin:2px 0;
+    font-size:12px;
+    line-height:1.47;
+    color:var(--ink-2);
+    text-align:justify;
+    hyphens:auto;
+  }
+  li::before{
+    content:"";
+    position:absolute;
+    left:1px;
+    top:.58em;
+    width:4.5px;
+    height:4.5px;
+    border-radius:1.2px;
+    background:var(--accent-2);
+    opacity:.6;
+  }
+  li b{ color:var(--ink); font-weight:750; }
+  li code{
+    font-family:var(--mono);
+    font-size:.92em;
+    padding:0 3px;
+    border-radius:3px;
+    background:var(--accent-soft);
+    color:var(--accent);
+  }
+
+  .num{
+    font-weight:750;
+    color:var(--ink);
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* ===================== 教育元信息 ===================== */
+  .edu-meta{
+    margin-top:2px;
+    font-size:11.5px;
+    line-height:1.5;
+    color:var(--muted);
+  }
+  .edu-meta .k{
+    color:var(--accent);
+    font-weight:700;
+  }
+
+  /* ===================== 技能（单列） ===================== */
+  .skill-list{
+    font-size:11.5px;
+    line-height:1.5;
+  }
+  .skill-list > div{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    padding:3.5px 0;
+  }
+  .skill-list > div + div{
+    border-top:1px solid var(--hair-2);
+  }
+  .skill-k{
+    flex:0 0 92px;
+    font-weight:750;
+    font-size:11px;
+    letter-spacing:.02em;
+    color:var(--accent);
+    white-space:nowrap;
+  }
+  .skill-v{ flex:1 1 auto; min-width:0; color:var(--ink-2); }
+  .skill-v .num{ font-weight:750; color:var(--ink); }
+
+  /* ===================== 打印 · 维护须知（改打印相关样式前必读） =====================
+     此前的 bug：打印结果和网页浏览长得不一样。根因是打印视口宽度 = A4 宽 ≈ 794px，
+     小于手机断点 860px，导致 @media (max-width:860px) 的手机版式在打印时覆盖打印样式。
+     为避免复发，请遵守：
+     1) 响应式断点必须保持 @media screen and (max-width:860px) 的 screen 前缀，不可删。
+     2) @page{margin:0} 与 .page 的 padding 共同构成版心（全出血），勿改组合方式；
+        html,body 上的 print-color-adjust:exact 让紫色条/圆点/底纹等背景照常打印。
+     3) 英文版内容在 174mm 版心下比一页 A4 约高 9%（网页上卡片自动变长不易察觉），
+        故用 body:not(.zh) 一组规则在打印时收紧垂直间距（字号、行宽、换行位置与网页
+        完全一致）压回单页；中文版内容恰好一页，打印与网页 1:1，不要给它加缩紧。
+        若日后英文内容加长又溢出成两页：优先 li{line-height:1.40 → 1.38}，
+        仍不够再把 body:not(.zh) .page 的 padding 由 9mm 降为 8.5mm。
+     4) 改动后必测（无头 Edge 实测打印 PDF）：
+        msedge --headless=new --no-pdf-header-footer --print-to-pdf=out.pdf "CV.html 的 file:// 地址"
+        （中文版在地址后加 ?lang=zh），确认：页数 = 1；文字左边距 = 51pt（即 18mm）。 */
+  @page{ size:A4; margin:0; }
+
+  @media print{
+    html,body{
+      background:#fff;
+      font-size:12px;
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
+    }
+    .page{
+      width:210mm;
+      min-height:0;
+      margin:0;
+      padding:11mm 18mm 10mm;
+      border-radius:0;
+      box-shadow:none;
+    }
+    /* 英文版打印收紧垂直间距以保单页（背景与调整指引见上方「打印 · 维护须知」）；中文版保持与网页 1:1 */
+    body:not(.zh) .page{ padding:9mm 18mm 6mm; }
+    body:not(.zh) header{ padding-bottom:8px; }
+    body:not(.zh) h1{ margin-bottom:5px; }
+    body:not(.zh) .role{ margin-bottom:6px; }
+    body:not(.zh) section{ margin-top:6px; }
+    body:not(.zh) h2{ margin-bottom:4px; padding-bottom:3px; }
+    body:not(.zh) .entry{ margin-bottom:5px; }
+    body:not(.zh) ul{ margin-top:2px; }
+    body:not(.zh) li{ margin:1px 0; line-height:1.40; }
+    body:not(.zh) .entry-sub{ margin:1px 0 2px; }
+    body:not(.zh) .edu-meta{ margin-top:1px; }
+    body:not(.zh) .skill-list > div{ padding:2px 0; }
+    .toolbar{ display:none !important; }
+    a{ text-decoration:none; }
+    .entry-sub a{ text-decoration:underline; text-decoration-color:var(--accent-line); }
+    section{ break-inside:avoid; page-break-inside:avoid; }
+    .entry{ break-inside:avoid; page-break-inside:avoid; }
+  }
+
+  @media screen and (max-width:860px){
+    .page{
+      width:100%;
+      min-height:0;
+      margin:0;
+      padding:24px 20px 40px;
+      border-radius:0;
+      box-shadow:none;
+    }
+    .entry-head{ flex-wrap:wrap; }  /* 窄屏恢复换行，避免溢出 */
+    .toolbar{ top:auto; bottom:16px; right:16px; }
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{ transition-duration:.001ms !important; animation-duration:.001ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== 工具栏 ===================== -->
+<div class="toolbar">
+  <a class="tb-btn" href="index.html">
+    ← <span class="lang-en">Home</span><span class="lang-zh">主页</span>
+  </a>
+  <button id="lang-toggle" class="tb-btn" type="button">中文</button>
+  <button class="tb-btn primary" type="button" onclick="window.print()">
+    <span class="lang-en">Print / PDF</span><span class="lang-zh">打印 / PDF</span>
+  </button>
+</div>
+
+<main class="page">
+
+  <!-- ===================== 页眉 ===================== -->
+  <header>
+    <h1>
+      <span class="lang-en">JINTAO GUO</span>
+      <span class="lang-zh">郭津涛</span>
+    </h1>
+
+    <div class="role">
+      <span class="lang-en">M.S. in Data Science&nbsp;·&nbsp;Algorithms &amp; Machine Learning</span>
+      <span class="lang-zh">数据科学硕士&nbsp;·&nbsp;算法与机器学习方向</span>
+    </div>
+
+    <div class="contact">
+      <span class="ci">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+        +86 177 3065 3376
+      </span>
+      <span class="ci">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+        <a href="mailto:225040008@link.cuhk.edu.cn">225040008@link.cuhk.edu.cn</a>
+      </span>
+      <span class="ci">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        <span class="lang-en">Shenzhen</span><span class="lang-zh">深圳</span>
+      </span>
+      <span class="ci">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18z"/></svg>
+        <a href="https://weltspace.github.io/" target="_blank" rel="noopener">weltspace.github.io</a>
+      </span>
+    </div>
+  </header>
+
+  <!-- ===================== 教育背景 ===================== -->
+  <section>
+    <h2><span class="lang-en">Education</span><span class="lang-zh">教育背景</span></h2>
+
+    <div class="entry">
+      <div class="entry-head">
+        <div class="entry-title">
+          <span class="lang-en"><span class="inst">The Chinese University of Hong Kong, Shenzhen</span><span class="college">&nbsp;·&nbsp;School of Data Science</span></span>
+          <span class="lang-zh"><span class="inst">香港中文大学（深圳）</span><span class="college">&nbsp;·&nbsp;数据科学学院</span></span>
+        </div>
+        <div class="entry-role">
+          <span class="lang-en">M.S. in Data Science</span>
+          <span class="lang-zh">数据科学硕士</span>
+        </div>
+        <div class="entry-date">2025.09 – 2027.07</div>
+      </div>
+      <div class="edu-meta">
+        <span class="lang-en"><span class="k">GPA</span> 3.55/4.0&nbsp;&nbsp;·&nbsp;&nbsp;<span class="k">Coursework</span> Deep Learning, Machine Learning, Large Language Models, Stochastic Dynamic Programming</span>
+        <span class="lang-zh"><span class="k">GPA</span> 3.55/4.0&nbsp;&nbsp;·&nbsp;&nbsp;<span class="k">主修</span> 深度学习、机器学习、大语言模型、随机动态规划</span>
+      </div>
+    </div>
+
+    <div class="entry">
+      <div class="entry-head">
+        <div class="entry-title">
+          <span class="lang-en"><span class="inst">Beijing Jiaotong University</span><span class="college">&nbsp;·&nbsp;School of Mathematics and Statistics</span></span>
+          <span class="lang-zh"><span class="inst">北京交通大学</span><span class="college">&nbsp;·&nbsp;数学与统计学院</span></span>
+        </div>
+        <div class="entry-role">
+          <span class="lang-en">B.S. in Statistics</span>
+          <span class="lang-zh">统计学学士</span>
+        </div>
+        <div class="entry-date">2021.09 – 2025.07</div>
+      </div>
+      <div class="edu-meta">
+        <span class="lang-en"><span class="k">GPA</span> 3.72/4.0&nbsp;&nbsp;·&nbsp;&nbsp;<span class="k">Rank</span> 5/65&nbsp;&nbsp;·&nbsp;&nbsp;<span class="k">Coursework</span> Probability Theory, Mathematical Statistics, Stochastic Processes, Optimization</span>
+        <span class="lang-zh"><span class="k">GPA</span> 3.72/4.0&nbsp;&nbsp;·&nbsp;&nbsp;<span class="k">排名</span> 5/65&nbsp;&nbsp;·&nbsp;&nbsp;<span class="k">主修</span> 概率论、数理统计、随机过程、最优化</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 科研经历 ===================== -->
+  <section>
+    <h2><span class="lang-en">Research</span><span class="lang-zh">科研经历</span></h2>
+
+    <div class="entry">
+      <div class="entry-head">
+        <div class="entry-title">
+          <span class="lang-en">Locally Private Subgraph Counting via NAM and DPRD</span>
+          <span class="lang-zh">本地化差分隐私下的子图计数：噪声邻接矩阵与随机化数据上的差分隐私</span>
+        </div>
+        <div class="entry-date">2023.04 – 2024.04</div>
+      </div>
+
+      <div class="entry-sub">
+        <span class="lang-en">First author<span class="sep">|</span>Under review at USENIX Security 2027<span class="sep">|</span>Preprint <a href="https://arxiv.org/abs/2507.06508">arXiv:2507.06508</a><span class="sep">|</span>Leader, National-Level Innovation Training Program (<span class="nb">top 3/130</span>)</span>
+        <span class="lang-zh">第一作者<span class="sep">｜</span>在投 USENIX Security 2027<span class="sep">｜</span>预印本 <a href="https://arxiv.org/abs/2507.06508">arXiv:2507.06508</a><span class="sep">｜</span>国家级大创项目负责人（<span class="nb">Top 3/130</span>）</span>
+      </div>
+
+      <ul>
+        <li>
+          <span class="lang-en"><b>Frameworks —</b> a <b>Noisy Adjacency Matrix</b> framework that reformulates subgraph counting as counting element combinations in powers of randomized matrices, and a <b>DP-on-randomized-data</b> framework for privacy accounting in multi-round interactive settings; the algorithms keep private data on users' devices, release only noise-added statistics for network analysis, and require no trusted server.</span>
+          <span class="lang-zh"><b>算法框架：</b>提出<b>噪声邻接矩阵</b>框架，将子图计数转化为随机矩阵幂次中元素的组合问题；提出<b>随机化数据上的差分隐私</b>框架，解决多轮交互场景下的隐私核算问题。所设计的一系列算法保证用户隐私数据留存本地，仅释放加噪数据供企业进行网络分析，无需可信服务器假设。</span>
+        </li>
+        <li>
+          <span class="lang-en"><b>Theory —</b> proved the <span class="num">first exact closed-form MSE</span> for the randomized-response-based triangle estimator class and the <span class="num">first relative-error guarantee</span> for private subgraph counting: the error provably stops growing with graph size once the clustering coefficient and average degree stabilize.</span>
+          <span class="lang-zh"><b>理论结果：</b>证明 RR 型三角估计类的<span class="num">首个精确闭式 MSE</span>，以及私有子图计数领域的<span class="num">首个相对误差保证</span>：当聚类系数与平均度稳定时，误差可证明不随图规模增长。</span>
+        </li>
+        <li>
+          <span class="lang-en"><b>Experiments —</b> on real graphs (Facebook, CA-AstroPh) with privacy budget ε = 1 and δ = 1/(100n), the algorithms outperform existing SOTA across all three application domains, with accuracy up to <span class="num">~150×</span> higher than the strongest baseline.</span>
+          <span class="lang-zh"><b>实验结果：</b>在真实图数据集（Facebook、CA-AstroPh）上，隐私预算 ε=1、δ=1/(100n) 时，所提算法在三个应用领域内均优于已有 SOTA，精度较最强基线最高提升约 <span class="num">150 倍</span>。</span>
+        </li>
+        <li>
+          <span class="lang-en"><b>Contribution —</b> as first author, solely owned problem formulation, algorithm design, theoretical proofs, implementation, experiments, and paper writing.</span>
+          <span class="lang-zh"><b>个人贡献：</b>作为第一作者，独立负责问题建模、算法设计、理论证明、代码实现、实验评估与论文写作。</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== 项目经历（时间倒序） ===================== -->
+  <section>
+    <h2><span class="lang-en">Projects</span><span class="lang-zh">项目经历</span></h2>
+
+    <div class="entry">
+      <div class="entry-head">
+        <div class="entry-title">
+          <span class="lang-en">Schedule Buddy</span>
+          <span class="lang-zh">Schedule Buddy</span>
+        </div>
+        <div class="entry-role">
+          <span class="lang-en">Personal Open Source · MIT</span>
+          <span class="lang-zh">个人开源项目 · MIT</span>
+        </div>
+        <div class="entry-date">2026.09 – 2026.10</div>
+      </div>
+
+      <div class="entry-sub">
+        Python / Flask / PWA<span class="sep">|</span><a href="https://github.com/Weltspace/schedule-buddy">github.com/Weltspace/schedule-buddy</a>
+      </div>
+
+      <ul>
+        <li>
+          <span class="lang-en">Independently designed and developed an AI scheduler: an Agent framework enables creating schedules and long-term goals in bulk from a single sentence, and the AI reads calendar and analytics data to generate analysis reports and suggestions.</span>
+          <span class="lang-zh">独立设计并开发一款 AI 日程助手：通过 Agent 框架实现一句话批量创建日程与长期目标；AI 可读取日程与分析数据，自动生成分析报告与建议。</span>
+        </li>
+        <li>
+          <span class="lang-en">Shipped both a Windows desktop app and an Android app, with multi-device data sync via WeChat; a web version lets users try the product before downloading.</span>
+          <span class="lang-zh">同时提供 Windows 桌面版与安卓 APP，通过微信实现多端数据互通；另提供网页版，供用户体验后再决定是否下载安装。</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="entry-head">
+        <div class="entry-title">
+          <span class="lang-en">Speech Prediction with Neural Audio Codec Tokens</span>
+          <span class="lang-zh">基于神经音频 Codec Token 的语音预测实验</span>
+        </div>
+        <div class="entry-role">
+          <span class="lang-en">Deep Learning Final Project</span>
+          <span class="lang-zh">深度学习 Final Project</span>
+        </div>
+        <div class="entry-date">2026.03 – 2026.04</div>
+      </div>
+
+      <div class="entry-sub">
+        PyTorch<span class="sep">|</span>EnCodec / FACodec<span class="sep">|</span><span class="lang-en">speech prediction</span><span class="lang-zh">语音预测</span>
+      </div>
+
+      <ul>
+        <li>
+          <span class="lang-en">Converted speech waveforms into discrete tokens with EnCodec / FACodec and built a full pipeline for a "history tokens → future tokens" prediction task; trained sequence-prediction models, decoded predictions back to audio, and evaluated with STOI / PESQ plus listening tests; analyzed how token representation, generation length, model capacity, and data scale affect quality.</span>
+          <span class="lang-zh">用 EnCodec / FACodec 将语音波形转为离散 token，构建「历史 token → 未来 token」预测任务及完整训练评测流水线；训练序列预测模型并解码回语音，以 STOI / PESQ 结合主观听感评估质量；总结 token 表示、生成长度、模型容量与数据规模对预测质量的影响。</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="entry-head">
+        <div class="entry-title">
+          <span class="lang-en">Fine-tuning LLMs to Solve the k-Secretary Problem</span>
+          <span class="lang-zh">微调大语言模型求解 k-Secretary 问题</span>
+        </div>
+        <div class="entry-role">
+          <span class="lang-en">Course · AI + OR</span>
+          <span class="lang-zh">课程项目 · AI + OR</span>
+        </div>
+        <div class="entry-date">2025.11 – 2026.01</div>
+      </div>
+
+      <div class="entry-sub">
+        Qwen2.5-1.5B / 7B<span class="sep">|</span>SFT + LoRA<span class="sep">|</span><span class="lang-en">online sequential decision-making</span><span class="lang-zh">在线序列决策</span>
+      </div>
+
+      <ul>
+        <li>
+          <span class="lang-en">Formulated the k-secretary problem as sequential accept/reject decisions for an LLM: sampled and shuffled candidate sequences from multiple distributions, labeled them with the OR-optimal online algorithm for LoRA fine-tuning, and added skill prompts to guide decisions; the fine-tuned model clearly beats the untuned baseline and surpasses the OR-optimal policy in median score.</span>
+          <span class="lang-zh">将运筹学 k-Secretary 问题转化为 LLM 逐候选人「接受 / 拒绝」的顺序决策任务：从多种分布中抽样打乱生成候选序列，用运筹学最优在线算法生成决策标签，据此对模型做 LoRA 微调，并生成 skill 提示引导模型决策。微调后模型显著优于未微调基线，得分中位数超过 OR 最优策略。</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== 荣誉奖项 ===================== -->
+  <section>
+    <h2><span class="lang-en">Honors</span><span class="lang-zh">荣誉奖项</span></h2>
+
+    <ul>
+      <li>
+        <span class="lang-en"><span class="num">First Prize</span>, C/C++ Group A, Beijing Division (top <span class="num">10%</span>), 14th Lanqiao Cup National Software and IT Talent Competition, 2024</span>
+        <span class="lang-zh">第 14 届蓝桥杯全国软件和信息技术专业人才大赛 C/C++ A 组 北京赛区（省赛）一等奖（前 <span class="num">10%</span>），2024</span>
+      </li>
+      <li>
+        <span class="lang-en">Academic Excellence Scholarship, Beijing Jiaotong University — Top <span class="num">10%</span> (2023–24), Top <span class="num">25%</span> (2021–23)</span>
+        <span class="lang-zh">北京交通大学学习优秀奖学金 — Top <span class="num">10%</span>（2023–24）、Top <span class="num">25%</span>（2021–23）</span>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ===================== 专业技能 ===================== -->
+  <section>
+    <h2><span class="lang-en">Skills</span><span class="lang-zh">专业技能</span></h2>
+
+    <div class="skill-list">
+      <div>
+        <span class="skill-k"><span class="lang-en">Programming</span><span class="lang-zh">编程</span></span>
+        <span class="skill-v">C++, Python, R, SQL</span>
+      </div>
+      <div>
+        <span class="skill-k"><span class="lang-en">Languages</span><span class="lang-zh">语言</span></span>
+        <span class="skill-v">
+          <span class="lang-en">Chinese (native); English (proficient: TOEFL <span class="num">85</span>, CET-6 <span class="num">524</span>; all-English M.S. teaching)</span>
+          <span class="lang-zh">英语（熟练）：TOEFL <span class="num">85</span>、CET-6 <span class="num">524</span>；硕士阶段全英文授课</span>
+        </span>
+      </div>
+      <div>
+        <span class="skill-k"><span class="lang-en">Tools</span><span class="lang-zh">工具</span></span>
+        <span class="skill-v">Linux, Git, GitHub, LaTeX, Hugging Face, Codex</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  (function () {
+    var btn = document.getElementById('lang-toggle');
+
+    function setLang(lang) {
+      var zh = lang === 'zh';
+      document.body.classList.toggle('zh', zh);
+      document.documentElement.lang = zh ? 'zh-CN' : 'en';
+      btn.textContent = zh ? 'English' : '中文';
+      try { localStorage.setItem('cv-lang', lang); } catch (e) {}
+    }
+
+    btn.addEventListener('click', function () {
+      setLang(document.body.classList.contains('zh') ? 'en' : 'zh');
+    });
+
+    var initial = 'en';
+    try {
+      var q = new URLSearchParams(location.search).get('lang');
+      if (q === 'zh' || q === 'en') {
+        initial = q;
+      } else {
+        var saved = localStorage.getItem('cv-lang');
+        if (saved === 'zh' || saved === 'en') initial = saved;
+      }
+    } catch (e) {}
+
+    setLang(initial);
+  })();
+
+</script>
+
+</body>
+</html>
