@@ -1,1810 +1,109 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jintao Guo (郭津涛)</title>
-<meta name="description" content="Jintao Guo - M.S. student in Data Science at CUHK-Shenzhen. Research on differential privacy, graph algorithms and machine learning." />
-<meta name="theme-color" content="#0c1117" />
+<meta name="description" content="Jintao Guo, M.S. student in Data Science at CUHK-Shenzhen. Research on local differential privacy, subgraph counting and machine learning.">
+<meta name="theme-color" content="#faf9f5">
+<link rel="icon" type="image/svg+xml" href="glasses.svg">
+<link rel="preload" as="font" href="fonts/fraunces.woff" type="font/woff" crossorigin>
+<link rel="preload" as="image" href="photos/1.webp">
 <script>
-  (function () {
-    var root = document.documentElement;
-    root.classList.add('js');
-    var t = 'dark';
-    try {
-      t = localStorage.getItem('site-theme') || 'dark';
-    } catch (e) {}
-    root.setAttribute('data-theme', t);
-  })();
+try {
+  if(localStorage.getItem("site-lang")==="zh")document.documentElement.lang="zh-CN";
+  if(localStorage.getItem("site-theme")==="dark")document.documentElement.dataset.theme="dark";
+}catch(e){}
+document.documentElement.classList.add("js");
 </script>
-<style>
-  /* ==================== 设计令牌 ==================== */
-  :root {
-    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-
-    --nav-bg: rgba(255, 255, 255, .78);
-    --nav-panel: rgba(255, 255, 255, .97);
-    --on-accent: #ffffff;
-
-    --ink: #101720;
-    --ink-soft: #2c3644;
-    --muted: #5b6675;
-    --faint: #8b96a5;
-
-    --accent: #14507c;
-    --accent-2: #2b86c5;
-    --accent-ink: #0c3a5c;
-    --accent-soft: #ecf4fa;
-    --accent-line: #d0e2f0;
-
-    --line: #e5eaf1;
-    --line-2: #d3dce7;
-
-    --bg: #ffffff;
-    --bg-soft: #f6f9fc;
-    --bg-elev: #ffffff;
-
-    --warm: #a35a0a;
-    --warm-soft: #fdf4e8;
-    --warm-line: rgba(163, 90, 10, .16);
-
-    --green: #0f7a5a;
-
-    --radius: 16px;
-    --shadow-1: 0 1px 2px rgba(13, 40, 64, .05), 0 3px 10px -6px rgba(13, 40, 64, .16);
-    --shadow-2: 0 14px 34px -16px rgba(13, 40, 64, .30), 0 3px 10px -6px rgba(13, 40, 64, .12);
-  }
-
-  [data-theme="dark"] {
-    --nav-bg: rgba(12, 17, 23, .78);
-    --nav-panel: rgba(15, 21, 29, .97);
-    --on-accent: #07131d;
-
-    --ink: #e9eef5;
-    --ink-soft: #c3cddb;
-    --muted: #93a0b1;
-    --faint: #6c7889;
-
-    --accent: #6cb6ea;
-    --accent-2: #8ecdf6;
-    --accent-ink: #bfe2fa;
-    --accent-soft: #12273a;
-    --accent-line: #1e3f5b;
-
-    --line: #232c38;
-    --line-2: #2e3946;
-
-    --bg: #0c1117;
-    --bg-soft: #121a23;
-    --bg-elev: #131b25;
-
-    --warm: #e2a75e;
-    --warm-soft: #2a2114;
-    --warm-line: rgba(226, 167, 94, .22);
-
-    --green: #4dd6a8;
-
-    --shadow-1: 0 1px 2px rgba(0, 0, 0, .40), 0 3px 10px -6px rgba(0, 0, 0, .60);
-    --shadow-2: 0 16px 38px -18px rgba(0, 0, 0, .85), 0 3px 10px -6px rgba(0, 0, 0, .60);
-  }
-
-  /* ==================== 基础 ==================== */
-  *, *::before, *::after { box-sizing: border-box; }
-  * { margin: 0; padding: 0; }
-
-  html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 88px;
-    -webkit-text-size-adjust: 100%;
-  }
-
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Noto Sans",
-                 "PingFang SC", "Microsoft YaHei", Helvetica, Arial, sans-serif;
-    font-size: 16px;
-    line-height: 1.7;
-    color: var(--ink);
-    background: var(--bg);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-    font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
-    overflow-x: hidden;
-    transition: background-color .3s ease, color .3s ease;
-  }
-
-  /* 背景光晕 */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background:
-      radial-gradient(880px 520px at 6% -14%, rgba(43, 134, 197, .12), transparent 62%),
-      radial-gradient(720px 460px at 102% -6%, rgba(20, 80, 124, .09), transparent 60%);
-  }
-  [data-theme="dark"] body::before {
-    background:
-      radial-gradient(880px 520px at 6% -14%, rgba(43, 134, 197, .16), transparent 62%),
-      radial-gradient(720px 460px at 102% -6%, rgba(108, 182, 234, .08), transparent 60%);
-  }
-
-  .nav, .profile, .ticker, main, footer { position: relative; z-index: 1; }
-
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-
-  ::selection { background: rgba(43, 134, 197, .22); }
-
-  .wrap {
-    width: 100%;
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 0 26px;
-  }
-
-  /* ==================== 双语显示 ==================== */
-  .lang-zh { display: none; }
-  body.zh .lang-en { display: none; }
-  body.zh .lang-zh { display: revert; }
-
-  /* ==================== 导航 ==================== */
-  .nav {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    background: var(--nav-bg);
-    backdrop-filter: saturate(180%) blur(14px);
-    -webkit-backdrop-filter: saturate(180%) blur(14px);
-    border-bottom: 1px solid transparent;
-    transition: border-color .25s ease, background .3s ease;
-  }
-  .nav.scrolled { border-bottom-color: var(--line); }
-
-  .nav-inner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    height: 64px;
-  }
-
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--ink);
-    font-weight: 700;
-    letter-spacing: .01em;
-    flex: 0 0 auto;
-  }
-  .brand:hover { text-decoration: none; }
-
-  .brand-mark {
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
-    display: grid;
-    place-items: center;
-    font-size: 14px;
-    font-weight: 700;
-    color: #fff;
-    background: linear-gradient(145deg, #2b86c5, #0d3b5e 82%);
-    box-shadow: 0 5px 14px -6px rgba(20, 80, 124, .85), inset 0 1px 0 rgba(255, 255, 255, .28);
-    transition: transform .25s cubic-bezier(.2, .7, .3, 1);
-  }
-  .brand:hover .brand-mark { transform: rotate(-6deg) scale(1.06); }
-
-  .brand-text { font-size: 15px; }
-
-  .nav-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-  }
-
-  .nav-links {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-  }
-  .nav-links a {
-    position: relative;
-    padding: 7px 11px;
-    border-radius: 9px;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--muted);
-    white-space: nowrap;
-    transition: color .18s ease, background .18s ease;
-  }
-  .nav-links a:hover {
-    color: var(--accent);
-    background: var(--accent-soft);
-    text-decoration: none;
-  }
-  .nav-links a.cv-link {
-    color: var(--accent);
-    font-weight: 650;
-    background: var(--accent-soft);
-    border: 1px solid var(--accent-line);
-  }
-  .nav-links a.cv-link:hover {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--on-accent);
-  }
-
-  .icon-btn {
-    width: 34px;
-    height: 34px;
-    flex: 0 0 auto;
-    display: grid;
-    place-items: center;
-    border-radius: 10px;
-    border: 1px solid var(--line);
-    background: var(--bg-elev);
-    color: var(--muted);
-    cursor: pointer;
-    transition: color .18s, border-color .18s, background .18s, transform .18s;
-  }
-  .icon-btn:hover {
-    color: var(--accent);
-    border-color: var(--accent-line);
-    background: var(--accent-soft);
-  }
-  .icon-btn:active { transform: scale(.94); }
-  .icon-btn svg { width: 16px; height: 16px; }
-
-  .icon-sun { display: none; }
-  [data-theme="dark"] .icon-sun { display: block; }
-  [data-theme="dark"] .icon-moon { display: none; }
-
-  .lang-btn {
-    height: 34px;
-    padding: 0 15px;
-    flex: 0 0 auto;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: var(--bg-elev);
-    color: var(--muted);
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 650;
-    letter-spacing: .02em;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: color .18s, border-color .18s, background .18s;
-  }
-  .lang-btn:hover {
-    color: var(--accent);
-    border-color: var(--accent-line);
-    background: var(--accent-soft);
-  }
-
-  .burger { display: none; }
-
-  /* ==================== 个人信息 ==================== */
-  .profile {
-    padding: 72px 0 52px;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .profile-top {
-    display: flex;
-    align-items: center;
-    gap: 24px;
-  }
-
-  .avatar {
-    flex: 0 0 auto;
-    width: 88px;
-    height: 88px;
-    border-radius: 26px;
-    display: grid;
-    place-items: center;
-    font-size: 36px;
-    font-weight: 700;
-    color: #fff;
-    user-select: none;
-    background: linear-gradient(145deg, #3189c9, #0d3b5e 78%);
-    box-shadow:
-      0 18px 34px -18px rgba(13, 59, 94, .9),
-      inset 0 1px 0 rgba(255, 255, 255, .30);
-    position: relative;
-  }
-  .avatar::after {
-    content: "";
-    position: absolute;
-    inset: -4px;
-    border-radius: 30px;
-    border: 1px solid var(--accent-line);
-    opacity: .8;
-    pointer-events: none;
-  }
-
-  .profile h1 {
-    font-size: clamp(28px, 4.4vw, 40px);
-    font-weight: 800;
-    letter-spacing: -.022em;
-    line-height: 1.14;
-  }
-  .zh-name {
-    font-size: .54em;
-    font-weight: 500;
-    letter-spacing: .10em;
-    color: var(--faint);
-    margin-left: 10px;
-  }
-
-  .headline {
-    margin-top: 11px;
-    font-size: 17px;
-    color: var(--ink-soft);
-  }
-  .headline b { color: var(--accent); font-weight: 700; }
-
-  .loc {
-    margin-top: 7px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 14px;
-    color: var(--muted);
-  }
-
-  .pulse-dot {
-    flex: 0 0 auto;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--green);
-    position: relative;
-  }
-  .pulse-dot::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: var(--green);
-    animation: pulse 2.2s cubic-bezier(.4, 0, .6, 1) infinite;
-  }
-  @keyframes pulse {
-    0%   { transform: scale(1);   opacity: .7; }
-    70%  { transform: scale(3.2); opacity: 0; }
-    100% { transform: scale(3.2); opacity: 0; }
-  }
-
-  .bio {
-    margin-top: 24px;
-    max-width: 770px;
-    font-size: 15.5px;
-    color: var(--ink-soft);
-    text-align: justify;
-    hyphens: auto;
-  }
-
-  .links {
-    margin-top: 24px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 8px 16px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: var(--bg-elev);
-    color: var(--ink-soft);
-    font-size: 14px;
-    font-weight: 550;
-    box-shadow: var(--shadow-1);
-    transition: transform .2s cubic-bezier(.2, .7, .3, 1),
-                border-color .2s, color .2s, background .2s, box-shadow .2s;
-  }
-  .badge:hover {
-    transform: translateY(-2px);
-    color: var(--accent);
-    border-color: var(--accent-line);
-    background: var(--accent-soft);
-    box-shadow: var(--shadow-2);
-    text-decoration: none;
-  }
-
-  /* ==================== 亮点卡片 ==================== */
-  .cards3 {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 16px;
-  }
-
-  .card {
-    position: relative;
-    padding: 22px 20px 20px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--bg-elev);
-    box-shadow: var(--shadow-1);
-    overflow: hidden;
-    transition: transform .24s cubic-bezier(.2, .7, .3, 1),
-                box-shadow .24s, border-color .24s;
-  }
-  .card::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2), transparent);
-    opacity: 0;
-    transition: opacity .24s ease;
-  }
-  .card:hover {
-    transform: translateY(-4px);
-    border-color: var(--accent-line);
-    box-shadow: var(--shadow-2);
-  }
-  .card:hover::before { opacity: 1; }
-
-  .card .icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
-    display: grid;
-    place-items: center;
-    font-size: 19px;
-    line-height: 1;
-    background: var(--accent-soft);
-    border: 1px solid var(--accent-line);
-  }
-
-  .card h3 {
-    margin-top: 13px;
-    font-size: 15.5px;
-    font-weight: 700;
-    letter-spacing: -.005em;
-    color: var(--ink);
-  }
-
-  .card ul {
-    list-style: none;
-    margin-top: 12px;
-    display: grid;
-    gap: 9px;
-  }
-  .card li {
-    position: relative;
-    padding-left: 16px;
-    font-size: 13.5px;
-    line-height: 1.62;
-    color: var(--muted);
-  }
-  .card li::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: .64em;
-    width: 6px;
-    height: 6px;
-    border-radius: 2px;
-    background: var(--accent-2);
-    opacity: .55;
-  }
-
-  /* ==================== 章节标题 ==================== */
-  section { padding: 54px 0 4px; }
-
-  .sec-head {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 22px;
-  }
-  .sec-head h2 {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    font-size: 1.34rem;
-    font-weight: 750;
-    letter-spacing: -.012em;
-    color: var(--ink);
-    white-space: nowrap;
-  }
-  .sec-head .bar {
-    width: 4px;
-    height: 20px;
-    border-radius: 2px;
-    background: linear-gradient(180deg, var(--accent-2), var(--accent));
-    box-shadow: 0 0 12px -2px var(--accent-2);
-  }
-  .sec-head::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: linear-gradient(90deg, var(--line-2), transparent);
-  }
-
-  .group-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    margin-bottom: 14px;
-    font-size: 11.5px;
-    font-weight: 750;
-    letter-spacing: .15em;
-    text-transform: uppercase;
-    color: var(--accent);
-  }
-  .group-label::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--accent-2);
-    box-shadow: 0 0 0 4px var(--accent-soft);
-  }
-
-  /* ==================== 论文卡片 ==================== */
-  .pub {
-    position: relative;
-    padding: 26px 26px 24px 30px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--bg-elev);
-    box-shadow: var(--shadow-1);
-    overflow: hidden;
-  }
-  .pub::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 4px;
-    background: linear-gradient(180deg, var(--accent-2), var(--accent));
-  }
-
-  .pub-title {
-    font-size: 17.5px;
-    font-weight: 750;
-    line-height: 1.45;
-    letter-spacing: -.012em;
-  }
-
-  .pub-authors {
-    margin-top: 10px;
-    font-size: 14.5px;
-    color: var(--muted);
-  }
-  .pub-authors .me {
-    color: var(--ink);
-    font-weight: 700;
-    border-bottom: 2px solid var(--accent-line);
-    padding-bottom: 1px;
-  }
-
-  .pub-status {
-    margin-top: 13px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    font-size: 14px;
-    color: var(--muted);
-  }
-
-  .tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 3px 12px;
-    border-radius: 999px;
-    background: var(--warm-soft);
-    border: 1px solid var(--warm-line);
-    color: var(--warm);
-    font-size: 12.5px;
-    font-weight: 700;
-    letter-spacing: .01em;
-  }
-  .tag::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: currentColor;
-  }
-
-  .pub-links {
-    margin-top: 16px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 9px;
-    font-size: 13.5px;
-  }
-  .pub-links a {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 14px;
-    border-radius: 9px;
-    border: 1px solid var(--line);
-    background: var(--bg-soft);
-    color: var(--accent);
-    font-weight: 600;
-    transition: background .18s, border-color .18s, color .18s, transform .18s;
-  }
-  .pub-links a:hover {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--on-accent);
-    text-decoration: none;
-    transform: translateY(-1px);
-  }
-
-  .pub-desc {
-    margin-top: 16px;
-    font-size: 15px;
-    color: var(--ink-soft);
-    text-align: justify;
-    hyphens: auto;
-  }
-  .pub-desc b { color: var(--ink); font-weight: 700; }
-
-  .pub ul {
-    list-style: none;
-    margin-top: 16px;
-    display: grid;
-    gap: 10px;
-  }
-  .pub li {
-    position: relative;
-    padding-left: 18px;
-    font-size: 14.5px;
-    color: var(--ink-soft);
-    text-align: justify;
-    hyphens: auto;
-  }
-  .pub li::before {
-    content: "";
-    position: absolute;
-    left: 2px;
-    top: .66em;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--accent);
-    opacity: .45;
-  }
-  .pub li b { color: var(--ink); font-weight: 700; }
-
-  .kw {
-    margin-top: 18px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-  }
-  .kw span {
-    padding: 4px 11px;
-    border-radius: 8px;
-    background: var(--accent-soft);
-    border: 1px solid var(--accent-line);
-    color: var(--accent);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: .01em;
-  }
-
-  /* ==================== 项目卡片 ==================== */
-  .proj {
-    position: relative;
-    padding: 20px 24px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--bg-elev);
-    box-shadow: var(--shadow-1);
-    overflow: hidden;
-    transition: transform .24s cubic-bezier(.2, .7, .3, 1),
-                box-shadow .24s, border-color .24s;
-  }
-  .proj::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 3px;
-    border-radius: 0 3px 3px 0;
-    background: linear-gradient(180deg, var(--accent-2), var(--accent));
-    transform: scaleY(0);
-    transform-origin: top;
-    transition: transform .3s cubic-bezier(.2, .7, .3, 1);
-  }
-  .proj:hover {
-    transform: translateY(-3px);
-    border-color: var(--accent-line);
-    box-shadow: var(--shadow-2);
-  }
-  .proj:hover::after { transform: scaleY(1); }
-
-  .proj + .proj { margin-top: 14px; }
-
-  .proj-head {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .proj-title {
-    font-size: 16.5px;
-    font-weight: 700;
-    letter-spacing: -.012em;
-    line-height: 1.45;
-  }
-
-  .proj-tag {
-    display: inline-flex;
-    align-items: center;
-    padding: 2px 10px;
-    border-radius: 7px;
-    background: var(--accent-soft);
-    border: 1px solid var(--accent-line);
-    color: var(--accent);
-    font-size: 11.5px;
-    font-weight: 700;
-    letter-spacing: .02em;
-    white-space: nowrap;
-  }
-
-  .proj-date {
-    margin-left: auto;
-    color: var(--faint);
-    font-size: 13px;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .proj-stack {
-    margin-top: 8px;
-    font-family: var(--mono);
-    font-size: 12.5px;
-    letter-spacing: .015em;
-    color: var(--faint);
-  }
-
-  .proj-desc {
-    margin-top: 12px;
-    font-size: 14.5px;
-    color: var(--ink-soft);
-    text-align: justify;
-    hyphens: auto;
-  }
-  .proj-desc b { color: var(--ink); }
-
-  /* ==================== 教育 ==================== */
-  .edu-timeline {
-    position: relative;
-    padding-left: 26px;
-  }
-  .edu-timeline::before {
-    content: "";
-    position: absolute;
-    left: 5px;
-    top: 12px;
-    bottom: 12px;
-    width: 2px;
-    border-radius: 2px;
-    background: linear-gradient(180deg, var(--accent-line), transparent);
-  }
-
-  .edu-item { position: relative; }
-  .edu-item + .edu-item { margin-top: 28px; }
-  .edu-item::before {
-    content: "";
-    position: absolute;
-    left: -26px;
-    top: 9px;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--bg);
-    border: 2.5px solid var(--accent-2);
-    box-shadow: 0 0 0 4px var(--accent-soft);
-  }
-
-  .edu-row {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .edu-school { font-size: 16px; font-weight: 750; letter-spacing: -.01em; }
-  .edu-deg { font-size: 14.5px; color: var(--ink-soft); }
-  .edu-time {
-    margin-left: auto;
-    font-size: 13px;
-    color: var(--faint);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  .edu-detail {
-    margin-top: 6px;
-    font-size: 14px;
-    color: var(--muted);
-    text-align: justify;
-  }
-
-  /* ==================== 荣誉 ==================== */
-  .awards {
-    list-style: none;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--bg-elev);
-    box-shadow: var(--shadow-1);
-    overflow: hidden;
-  }
-  .awards li {
-    display: flex;
-    align-items: baseline;
-    gap: 14px;
-    padding: 15px 22px;
-    font-size: 14.5px;
-    color: var(--ink-soft);
-    border-bottom: 1px solid var(--line);
-    box-shadow: inset 3px 0 0 transparent;
-    transition: background .2s ease, box-shadow .2s ease;
-  }
-  .awards li:last-child { border-bottom: 0; }
-  .awards li:hover {
-    background: var(--bg-soft);
-    box-shadow: inset 3px 0 0 var(--accent-2);
-  }
-  .awards .yr {
-    margin-left: auto;
-    font-size: 13px;
-    color: var(--faint);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  .awards .hl { color: var(--accent); font-weight: 700; }
-
-  /* ==================== 技能 ==================== */
-  .skills {
-    display: grid;
-    grid-template-columns: 138px 1fr;
-    gap: 1px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--line);
-    overflow: hidden;
-    box-shadow: var(--shadow-1);
-  }
-  .skills .k,
-  .skills .v {
-    background: var(--bg-elev);
-    padding: 15px 18px;
-    font-size: 14.5px;
-  }
-  .skills .k {
-    display: flex;
-    align-items: center;
-    font-size: 13.5px;
-    font-weight: 700;
-    letter-spacing: .02em;
-    color: var(--accent);
-  }
-  .skills .v { color: var(--ink-soft); }
-
-  /* ==================== 联系 ==================== */
-  .contact-box {
-    position: relative;
-    padding: 24px 26px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--bg-elev);
-    box-shadow: var(--shadow-1);
-    overflow: hidden;
-    font-size: 15px;
-  }
-  .contact-box::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: radial-gradient(440px 200px at 100% 0%, var(--accent-soft), transparent 72%);
-  }
-  .contact-box > * { position: relative; z-index: 1; }
-  .contact-box p + p { margin-top: 6px; }
-  .contact-box b { color: var(--accent); }
-  .contact-box .label {
-    display: inline-block;
-    min-width: 66px;
-    color: var(--faint);
-    font-size: 13.5px;
-    font-weight: 600;
-  }
-
-  /* ==================== 页脚 ==================== */
-  footer {
-    margin-top: 58px;
-    padding: 28px 0 46px;
-    border-top: 1px solid var(--line);
-    text-align: center;
-    font-size: 13px;
-    color: var(--faint);
-  }
-
-  /* ==================== 返回顶部 ==================== */
-  .to-top {
-    position: fixed;
-    right: 22px;
-    bottom: 22px;
-    z-index: 60;
-    width: 42px;
-    height: 42px;
-    display: grid;
-    place-items: center;
-    border-radius: 14px;
-    border: 1px solid var(--line);
-    background: var(--bg-elev);
-    color: var(--muted);
-    box-shadow: var(--shadow-2);
-    cursor: pointer;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(10px);
-    transition: opacity .25s ease, transform .25s ease, visibility .25s,
-                color .18s, border-color .18s;
-  }
-  .to-top.show { opacity: 1; visibility: visible; transform: none; }
-  .to-top:hover { color: var(--accent); border-color: var(--accent-line); }
-  .to-top svg { width: 17px; height: 17px; }
-
-  /* ==================== 入场动画 ==================== */
-  .reveal { transition: opacity .65s ease, transform .65s cubic-bezier(.2, .7, .3, 1); }
-  .js .reveal { opacity: 0; transform: translateY(18px); }
-  .js .reveal.in { opacity: 1; transform: none; }
-
-  /* ================================================================
-     氛围层：网格 / 星链 / 光标 / 进度
-     ================================================================ */
-  .grid-bg {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background-image:
-      linear-gradient(to right, var(--line) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--line) 1px, transparent 1px);
-    background-size: 64px 64px;
-    -webkit-mask-image: radial-gradient(900px 620px at 50% -10%, #000 0%, transparent 78%);
-    mask-image: radial-gradient(900px 620px at 50% -10%, #000 0%, transparent 78%);
-    opacity: .55;
-  }
-  [data-theme="dark"] .grid-bg { opacity: .35; }
-
-  #constellation {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    opacity: .75;
-  }
-  [data-theme="dark"] #constellation { opacity: .9; }
-
-  .cursor-glow {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 0;
-    width: 560px;
-    height: 560px;
-    margin: -280px 0 0 -280px;
-    border-radius: 50%;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity .55s ease;
-    background: radial-gradient(circle,
-      rgba(43, 134, 197, .13) 0%,
-      rgba(43, 134, 197, .05) 38%,
-      transparent 66%);
-  }
-  [data-theme="dark"] .cursor-glow {
-    background: radial-gradient(circle,
-      rgba(108, 182, 234, .16) 0%,
-      rgba(108, 182, 234, .06) 38%,
-      transparent 66%);
-  }
-  body.cursor-on .cursor-glow { opacity: 1; }
-  @media (hover: none), (pointer: coarse) { .cursor-glow { display: none; } }
-
-  /* 顶部滚动进度 */
-  .progress {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 70;
-    width: 0;
-    height: 2px;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2));
-    box-shadow: 0 0 12px -1px var(--accent-2);
-    transition: width .12s linear;
-  }
-
-  /* ================================================================
-     Hero 增强
-     ================================================================ */
-  .avatar::before {
-    content: "";
-    position: absolute;
-    inset: -4px;
-    border-radius: 30px;
-    background: conic-gradient(from 0deg, transparent 0deg, var(--accent-2) 90deg, transparent 190deg, var(--accent) 300deg, transparent 360deg);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    mask-composite: exclude;
-    padding: 1.5px;
-    opacity: 0;
-    animation: spin 5.5s linear infinite;
-    transition: opacity .3s ease;
-    pointer-events: none;
-  }
-  .profile:hover .avatar::before { opacity: 1; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  .rotator {
-    display: inline-flex;
-    align-items: baseline;
-    vertical-align: bottom;
-  }
-  .rotator .slot {
-    display: inline-block;
-    min-height: 1.2em;
-  }
-  .rotator .word {
-    display: inline-block;
-    animation: wordIn .48s cubic-bezier(.2, .8, .25, 1) both;
-  }
-  @keyframes wordIn {
-    from { opacity: 0; transform: translateY(9px) rotateX(-55deg); filter: blur(4px); }
-    to   { opacity: 1; transform: none; filter: none; }
-  }
-  .rotator .caret {
-    display: inline-block;
-    width: 2px;
-    height: .95em;
-    margin-left: 3px;
-    vertical-align: -.08em;
-    background: var(--accent-2);
-    animation: blink 1.15s steps(2, start) infinite;
-  }
-  @keyframes blink { to { visibility: hidden; } }
-
-
-  /* ================================================================
-     跑马灯
-     ================================================================ */
-  .ticker {
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    padding: 12px 0;
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  }
-  .ticker-track {
-    display: flex;
-    width: max-content;
-    animation: slide 42s linear infinite;
-  }
-  .ticker:hover .ticker-track { animation-play-state: paused; }
-  .ticker-track > span {
-    display: inline-flex;
-    align-items: center;
-    gap: 18px;
-    padding: 0 18px;
-    font-family: var(--mono);
-    font-size: 12px;
-    letter-spacing: .16em;
-    white-space: nowrap;
-    color: var(--faint);
-  }
-  .ticker-track > span::after {
-    content: "◆";
-    font-size: 7px;
-    color: var(--accent-2);
-    opacity: .55;
-  }
-  @keyframes slide { to { transform: translateX(-50%); } }
-
-  /* ================================================================
-     章节编号
-     ================================================================ */
-  .sec-head .num {
-    font-family: var(--mono);
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: .18em;
-    color: var(--accent-2);
-    padding: 3px 8px;
-    border: 1px solid var(--accent-line);
-    border-radius: 7px;
-    background: var(--accent-soft);
-  }
-
-  /* ================================================================
-     卡片光标跟随高光 + 微倾斜
-     ================================================================ */
-  .card, .pub, .proj {
-    background-color: var(--bg-elev);
-    background-image: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%),
-      rgba(43, 134, 197, .085), transparent 62%);
-  }
-  [data-theme="dark"] .card,
-  [data-theme="dark"] .pub,
-  [data-theme="dark"] .proj {
-    background-image: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%),
-      rgba(108, 182, 234, .11), transparent 62%);
-  }
-  .card.tilt {
-    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px);
-  }
-  @media (hover: none), (pointer: coarse) { .card.tilt { transform: none; } }
-
-  .badge { position: relative; overflow: hidden; }
-  .badge::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: -60%;
-    width: 45%;
-    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent);
-    transform: skewX(-18deg);
-    transition: left .55s cubic-bezier(.2, .7, .3, 1);
-  }
-  .badge:hover::after { left: 115%; }
-
-  /* ================================================================
-     旗舰项目
-     ================================================================ */
-  .proj.flagship { padding: 26px 26px 24px; }
-  @media (max-width: 640px) { .proj.flagship { padding: 18px; } }
-
-  .proj.flagship::after { display: none; }
-  .proj.flagship .proj-title { font-size: 18px; }
-
-  .proj-list {
-    list-style: none;
-    margin-top: 18px;
-    display: grid;
-    gap: 11px;
-  }
-  .proj-list li {
-    position: relative;
-    padding-left: 18px;
-    font-size: 14.5px;
-    line-height: 1.66;
-    color: var(--ink-soft);
-    text-align: justify;
-    hyphens: auto;
-  }
-  .proj-list li::before {
-    content: "";
-    position: absolute;
-    left: 2px;
-    top: .68em;
-    width: 6px;
-    height: 6px;
-    border-radius: 2px;
-    background: var(--accent-2);
-    opacity: .6;
-  }
-  .proj-list li b { color: var(--ink); font-weight: 700; }
-  .proj-list code {
-    font-family: var(--mono);
-    font-size: .86em;
-    padding: 1px 5px;
-    border-radius: 5px;
-    background: var(--bg-soft);
-    border: 1px solid var(--line);
-    color: var(--accent);
-  }
-  .proj-desc code, .proj-desc b { font-weight: 700; color: var(--ink); }
-
-  /* ================================================================
-     终端 & 设备演示
-     ================================================================ */
-  .term {
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--bg-elev);
-    box-shadow: var(--shadow-1);
-    overflow: hidden;
-  }
-  .term-bar {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    padding: 9px 13px;
-    border-bottom: 1px solid var(--line);
-    background: var(--bg-soft);
-  }
-  .term-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line-2); }
-  .term-bar i:nth-child(1) { background: #e2685d; }
-  .term-bar i:nth-child(2) { background: #e0b25c; }
-  .term-bar i:nth-child(3) { background: #63bb85; }
-  .term-bar em {
-    margin-left: auto;
-    font-style: normal;
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: .04em;
-    color: var(--faint);
-  }
-  .term-body {
-    padding: 14px 16px 16px;
-    font-family: var(--mono);
-    font-size: 12.5px;
-    line-height: 2;
-    color: var(--ink-soft);
-  }
-  .term-body .p { color: var(--accent-2); }
-  .term-body .c { color: var(--green); }
-  .term-body .d { color: var(--faint); }
-
-  .devices {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    margin-top: 20px;
-  }
-  .dev-desktop {
-    flex: 1 1 auto;
-    min-width: 0;
-    border: 1px solid var(--line-2);
-    border-radius: 12px;
-    background: var(--bg-elev);
-    box-shadow: var(--shadow-2);
-    overflow: hidden;
-  }
-  .dev-chrome {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 9px 12px;
-    border-bottom: 1px solid var(--line);
-    background: var(--bg-soft);
-  }
-  .dev-chrome i { width: 9px; height: 9px; border-radius: 3px; background: var(--line-2); }
-  .dev-chrome span {
-    margin-left: auto;
-    font-family: var(--mono);
-    font-size: 10.5px;
-    color: var(--faint);
-  }
-  .dev-screen { padding: 13px 14px 15px; display: grid; gap: 9px; }
-  .dev-row { display: flex; align-items: center; gap: 9px; font-size: 12px; color: var(--muted); }
-  .dev-row b {
-    flex: 0 0 46px;
-    font-family: var(--mono);
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--accent);
-  }
-  .dev-row.done { color: var(--faint); text-decoration: line-through; }
-  .dev-row i {
-    flex: 1 1 auto;
-    height: 8px;
-    border-radius: 4px;
-    background: linear-gradient(90deg, var(--accent-soft), var(--bg-soft));
-  }
-  .dev-row.done i { background: var(--hair, var(--line)); }
-
-  .sync {
-    position: relative;
-    flex: 0 0 74px;
-    height: 40px;
-  }
-  .sync::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--accent-line) 22%, var(--accent-line) 78%, transparent);
-  }
-  .sync i {
-    position: absolute;
-    top: calc(50% - 3.5px);
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--accent-2);
-    box-shadow: 0 0 10px var(--accent-2);
-    animation: travel 2.8s cubic-bezier(.6, 0, .4, 1) infinite;
-  }
-  .sync i:nth-child(2) { animation-delay: .7s; }
-  .sync i:nth-child(3) { animation-delay: 1.4s; }
-  .sync i:nth-child(4) { animation-delay: 2.1s; }
-  @keyframes travel {
-    0%   { left: 0; opacity: 0; }
-    12%  { opacity: 1; }
-    88%  { opacity: 1; }
-    100% { left: calc(100% - 7px); opacity: 0; }
-  }
-  .sync em {
-    position: absolute;
-    left: 50%;
-    bottom: 0;
-    transform: translateX(-50%);
-    font-style: normal;
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: .12em;
-    white-space: nowrap;
-    color: var(--faint);
-  }
-
-  .dev-phone {
-    position: relative;
-    flex: 0 0 auto;
-    width: 116px;
-    padding: 8px 8px 10px;
-    border: 1px solid var(--line-2);
-    border-radius: 20px;
-    background: var(--bg-elev);
-    box-shadow: var(--shadow-2);
-  }
-  .dev-phone::before {
-    content: "";
-    position: absolute;
-    top: 4px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 32px;
-    height: 4px;
-    border-radius: 2px;
-    background: var(--line-2);
-  }
-  .dev-phone .screen { padding-top: 12px; display: grid; gap: 6px; }
-  .dev-phone .p-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 7px;
-    border-radius: 8px;
-    background: var(--bg-soft);
-    font-size: 10.5px;
-    color: var(--ink-soft);
-  }
-  .dev-phone .p-row u {
-    flex: 0 0 auto;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--accent-2);
-  }
-  .dev-phone .p-row.done { color: var(--faint); }
-  .dev-phone .p-row.done u { background: var(--line-2); }
-
-  /* AI 对话演示 */
-  .ai-demo { display: grid; gap: 8px; margin-top: 16px; }
-  .ai-msg {
-    max-width: 86%;
-    padding: 9px 13px;
-    font-size: 13px;
-    line-height: 1.6;
-    border-radius: 14px;
-  }
-  .ai-msg.me {
-    justify-self: end;
-    background: var(--accent);
-    color: var(--on-accent);
-    border-bottom-right-radius: 5px;
-  }
-  .ai-msg.ai {
-    justify-self: start;
-    background: var(--bg-soft);
-    border: 1px solid var(--line);
-    border-bottom-left-radius: 5px;
-    color: var(--ink-soft);
-  }
-  .ai-msg.ai b { color: var(--accent); }
-
-  /* 功能标签 */
-  .feat {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    margin-top: 18px;
-  }
-  .feat > span {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 11px;
-    border-radius: 8px;
-    border: 1px solid var(--line);
-    background: var(--bg-soft);
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--ink-soft);
-    transition: color .18s, border-color .18s, background .18s, transform .18s;
-  }
-  .feat > span::before {
-    content: "";
-    flex: 0 0 auto;
-    width: 5px;
-    height: 5px;
-    border-radius: 1px;
-    background: var(--accent-2);
-    transition: transform .2s;
-  }
-  .feat > span:hover {
-    color: var(--accent);
-    border-color: var(--accent-line);
-    background: var(--accent-soft);
-    transform: translateY(-1px);
-  }
-  .feat > span:hover::before { transform: rotate(45deg) scale(1.2); }
-
-  /* 复制按钮反馈 */
-  .copied { color: var(--green) !important; }
-
-  /* ================================================================
-     响应式 ==================== */
-  @media (max-width: 860px) {
-    .burger { display: grid; }
-
-    .nav-links {
-      position: absolute;
-      top: 100%;
-      left: 0;
-      right: 0;
-      display: none;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 2px;
-      padding: 10px 18px 16px;
-      background: var(--nav-panel);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--line);
-      box-shadow: var(--shadow-2);
-    }
-    .nav-links.open { display: flex; }
-    .nav-links a { padding: 11px 12px; font-size: 15px; border-radius: 10px; }
-    .nav-links a.cv-link { border-color: transparent; }
-  }
-
-  @media (max-width: 720px) {
-    .cards3 { grid-template-columns: 1fr; }
-
-    .skills { grid-template-columns: 1fr; }
-    .skills .k {
-      padding-bottom: 4px;
-      background: var(--bg-soft);
-      font-size: 12.5px;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-    }
-    .skills .v { padding-top: 6px; }
-  }
-
-  @media (max-width: 640px) {
-    .wrap { padding: 0 20px; }
-
-    .profile { padding: 52px 0 40px; }
-    .profile-top { gap: 18px; align-items: flex-start; }
-
-    .avatar {
-      width: 64px;
-      height: 64px;
-      border-radius: 19px;
-      font-size: 26px;
-    }
-    .avatar::after { inset: -3px; border-radius: 22px; }
-
-    .zh-name { display: block; margin-left: 0; margin-top: 2px; font-size: .5em; }
-
-    .headline { font-size: 15.5px; }
-    .loc { font-size: 13.5px; align-items: flex-start; }
-    .pulse-dot { margin-top: 9px; }
-
-    .pub { padding: 22px 18px 20px 22px; }
-    .proj { padding: 18px 18px; }
-
-    .proj-date { margin-left: 0; width: 100%; }
-    .edu-time { margin-left: 0; width: 100%; }
-
-    .awards li { padding: 13px 16px; font-size: 14px; }
-
-    .contact-box { padding: 20px 18px; }
-
-    .to-top { right: 16px; bottom: 16px; }
-
-    .devices { flex-direction: column; align-items: stretch; gap: 14px; }
-    .sync { flex: none; height: 30px; }
-    .sync::before {
-      left: 50%;
-      right: auto;
-      top: 0;
-      bottom: 0;
-      width: 1px;
-      height: auto;
-      background: linear-gradient(180deg, transparent, var(--accent-line) 22%, var(--accent-line) 78%, transparent);
-    }
-    .sync i { animation-name: travelY; }
-    @keyframes travelY {
-      0%   { top: 0; opacity: 0; }
-      12%  { opacity: 1; }
-      88%  { opacity: 1; }
-      100% { top: calc(100% - 7px); opacity: 0; }
-    }
-    .sync em { bottom: 50%; transform: translate(-50%, 50%); }
-    .dev-phone { width: 150px; margin: 0 auto; }
-  }
-
-  /* ==================== 无动画偏好 ==================== */
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    *,
-    *::before,
-    *::after {
-      animation-duration: .001ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: .001ms !important;
-    }
-    .js .reveal { opacity: 1 !important; transform: none !important; }
-    .ticker-track { animation: none !important; }
-  }
-
-  /* ==================== 打印 ==================== */
-  @media print {
-    .nav,
-    .to-top,
-    .print-hide,
-    .progress,
-    .grid-bg,
-    #constellation,
-    .cursor-glow { display: none !important; }
-    body::before { display: none; }
-    body { font-size: 12pt; }
-    .card, .pub, .proj, .awards, .skills, .contact-box, .term {
-      box-shadow: none !important;
-      break-inside: avoid;
-      background-image: none !important;
-    }
-    section { padding: 18px 0 0; }
-  }
-</style>
+<link rel="stylesheet" href="style.css">
+<script defer src="main.js"></script>
 </head>
-<body>
-
-  <!-- ==================== 氛围背景 ==================== -->
-  <div class="grid-bg" aria-hidden="true"></div>
-  <canvas id="constellation" aria-hidden="true"></canvas>
-  <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
-  <div class="progress" id="progress" aria-hidden="true"></div>
-
-  <!-- ==================== 导航 ==================== -->
-  <nav class="nav" id="nav">
-    <div class="wrap nav-inner">
-      <a class="brand" href="#top" aria-label="Jintao Guo — home">
-        <span class="brand-mark" aria-hidden="true">郭</span>
-        <span class="brand-text">Jintao Guo</span>
-      </a>
-
-      <div class="nav-actions">
-        <div class="nav-links" id="nav-links">
-          <a href="#top"><span class="lang-en">About</span><span class="lang-zh">关于</span></a>
-          <a href="#education"><span class="lang-en">Education</span><span class="lang-zh">教育</span></a>
-          <a href="#research"><span class="lang-en">Research</span><span class="lang-zh">科研</span></a>
-          <a href="#projects"><span class="lang-en">Projects</span><span class="lang-zh">项目</span></a>
-          <a href="#opensource"><span class="lang-en">Code</span><span class="lang-zh">开源</span></a>
-          <a href="#awards"><span class="lang-en">Awards</span><span class="lang-zh">荣誉</span></a>
-          <a href="#skills"><span class="lang-en">Skills</span><span class="lang-zh">技能</span></a>
-          <a href="#contact"><span class="lang-en">Contact</span><span class="lang-zh">联系</span></a>
-          <a href="CV.html" class="cv-link">📄 <span class="lang-en">CV</span><span class="lang-zh">简历</span></a>
-        </div>
-
-        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode">
-          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-          </svg>
-          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-          </svg>
-        </button>
-
-        <button class="lang-btn" id="lang-toggle" type="button" aria-label="Switch language">中文</button>
-
-        <button class="icon-btn burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <path d="M3 6h18M3 12h18M3 18h18"/>
-          </svg>
-        </button>
-      </div>
+<body id="top">
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><symbol id="i-email" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2.4"/><path d="m3.4 6.4 7.5 5.7q1.1.8 2.2 0l7.5-5.7"/></symbol><symbol id="i-cv" viewBox="0 0 24 24"><path d="M13.5 2.5H6.2q-2 0-2 2v15q0 2 2 2H18q2 0 2-2V9zM13.5 3v6h6m-11 4h7m-7 4h5"/></symbol><symbol id="i-github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .8a11.5 11.5 0 0 0-3.64 22.4c.57.11.79-.25.79-.55v-2.14c-3.22.69-3.9-1.36-3.9-1.36-.52-1.32-1.28-1.68-1.28-1.68-1.04-.71.08-.69.08-.69 1.16.08 1.77 1.2 1.77 1.2 1.04 1.76 2.7 1.25 3.36.95.11-.74.41-1.25.74-1.54-2.57-.3-5.26-1.29-5.26-5.72 0-1.27.46-2.3 1.19-3.11-.12-.3-.51-1.47.12-3.07 0 0 .98-.31 3.17 1.18a11.1 11.1 0 0 1 5.78 0c2.21-1.5 3.18-1.18 3.18-1.18.63 1.6.24 2.78.11 3.07.75.81 1.2 1.84 1.2 3.11 0 4.45-2.71 5.42-5.28 5.71.43.36.79 1.07.79 2.15v3.12c0 .3.21.67.8.56A11.5 11.5 0 0 0 12 .8Z"/></symbol><symbol id="i-loc" viewBox="0 0 24 24"><path d="M19.5 10c0 5.2-7.5 12-7.5 12S4.5 15.2 4.5 10a7.5 7.5 0 1 1 15 0Z"/><circle cx="12" cy="10" r="2.65"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v2.5m0 17V23M1 12h2.5m17 0H23M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.8 14.5A9.3 9.3 0 0 1 9.5 3.2a9.2 9.2 0 1 0 11.3 11.3Z"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><ellipse cx="12" cy="12" rx="4.35" ry="9.6"/><path d="M2.5 12h19"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M11.8 7C9 4.7 4 4.5 2.2 5c.3 3.5-.1 9.2.4 13.3 3.5-.8 6.7-.3 9.5 1.9 2.4-2.2 5.6-2.9 9.5-2.4l.1-13c-2.9-.4-6.7.1-9.9 2.2Zm0 .3.3 12.5M5.3 8.7q2.2-.1 4 .9m-4 2.2q2-.1 3.3.7M15 9.1q1.5-.8 3.7-.9M15 12q1.6-.8 3.4-.8"/></symbol><symbol id="i-projects" viewBox="0 0 24 24"><path d="M2 6q0-1.6 2-1.6l5-.2 2.4 2.5 8.8-.2q1.2 0 1.2 1.4v2.3m-19.4-4 .3 12.6q0 1 1 1l16-.3q1.1 0 1.2-1l1.8-8.8-17.2.4-2.4 9.1"/></symbol><symbol id="i-edu" viewBox="0 0 24 24"><path d="M1 9.1 12 4l11 4.8L12 14 1 9Zm4.4 2.4.2 5c3 3.1 9.9 3.1 13-.1l.1-5.3m3.1-1.7-.2 6.6m-.8 1.4 1-1.7.9 1.9"/></symbol><symbol id="i-award" viewBox="0 0 24 24"><path d="m12 2.5 2.7 6.3 7.1.6-5.4 4.9 1.7 7-6.2-3.7-6.3 3.7 1.7-7L2 9.6l7.2-.8Z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12.5" height="13" rx="2"/><path d="M15.5 5V4q0-1.5-2-1.5h-9q-2 0-2 2v9q0 2 2 2H5"/></symbol><symbol id="i-cite" viewBox="0 0 24 24"><path d="M4 18c-2-7 0-10.8 6-12.5L10 8c-2 .7-3 1.7-3 3h3v7zm10 0c-2-7 0-10.8 6-12.5L20 8c-2 .7-3 1.7-3 3h3v7z"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M7.5 6 1.8 12l5.7 6m9-12 5.7 6-5.7 6M14 3l-4 18"/></symbol></svg>
+<a class="skip" href="#intro"><span class="lang-en">Skip to content</span><span class="lang-zh">跳至正文</span></a>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a href="#top" class="signature" aria-label="Jintao Guo"><svg class="glasses" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 38" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4.3 12.2C6 10.6 20 11 23.4 12q3.3 1 2.5 6.8L24.5 26q-.7 4.9-5.4 5.1l-8.5-.3Q6 30.1 5 26.2L3.1 16Q3 13.3 4.3 12.2ZM35.2 12.7C38 11 51 10.4 55 11.5q2.3.8 2 4.2L56 25q-.6 5-5.6 5.3l-8.5.3q-5.2 0-6-4.9L34 17q-.5-2.9 1.2-4.3ZM26 17.6q4-2.3 8-.4M1.7 14h1.7m53.6-.8 1.6-.2" stroke="currentColor" stroke-width="3.45"/>
+<path d="M9 20q.1-3 3.2-3.2m28.5 2.8q0-2.9 3.2-3.1" stroke="currentColor" stroke-width="2.35"/>
+</svg><span>Jintao Guo</span></a>
+    <nav id="nav" aria-label="Navigation"><a href="#top"><span class="lang-en">About</span><span class="lang-zh">关于我</span></a><a href="#research"><span class="lang-en">Research</span><span class="lang-zh">科研</span></a><a href="#projects"><span class="lang-en">Projects</span><span class="lang-zh">项目</span></a><a href="#education"><span class="lang-en">Education</span><span class="lang-zh">教育</span></a><a href="#awards"><span class="lang-en">Awards</span><span class="lang-zh">荣誉</span></a><a href="#contact"><span class="lang-en">Contact</span><span class="lang-zh">联系</span></a></nav>
+    <div class="settings">
+      <button type="button" id="language" aria-label="切换至中文"><svg class="ico " aria-hidden="true" viewBox="0 0 24 24"><use href="#i-globe"/></svg><span class="lang-en">中文</span><span class="lang-zh">EN</span></button>
+      <span class="vr"></span>
+      <button type="button" id="theme" class="icon-btn"><svg class="ico moon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-moon"/></svg><svg class="ico sun" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-sun"/></svg></button>
+      <button type="button" id="menu" class="icon-btn" data-en="Menu" data-zh="菜单" aria-label="Menu" title="Menu" aria-controls="nav" aria-expanded="false"><svg class="ico open-menu" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-menu"/></svg><svg class="ico close-menu" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
     </div>
-  </nav>
-
-  <!-- ==================== 个人信息 ==================== -->
-  <header class="profile" id="top">
-    <div class="wrap">
-      <div class="profile-top">
-        <div class="avatar" aria-hidden="true">郭</div>
-        <div>
-          <h1>Jintao Guo<span class="zh-name">郭津涛</span></h1>
-          <p class="headline">
-            <span class="lang-en">M.S. student in <b>Data Science</b> at The Chinese University of Hong Kong, Shenzhen</span>
-            <span class="lang-zh">香港中文大学（深圳）<b>数据科学</b>硕士在读</span>
-          </p>
-          <p class="loc">
-            <span class="pulse-dot" aria-hidden="true"></span>
-            <span class="lang-en">Shenzhen, China · </span><span class="lang-zh">中国深圳 · </span>
-            <span class="rotator" id="rotator" aria-hidden="true"></span>
-          </p>
-        </div>
-      </div>
-
-      <p class="bio">
-        <span class="lang-en">
-          I am a second-year master's student in Data Science at CUHK-Shenzhen, where I work on privacy-preserving
-          graph analytics. Before that, I received my B.S. in Statistics from Beijing Jiaotong University
-          (ranked 5/65). My current research focuses on local differential privacy (LDP) for decentralized graph
-          statistics — designing algorithms that come with rigorous privacy guarantees, closed-form error analysis,
-          and strong practical accuracy. I am also broadly interested in machine learning systems and
-          LLM fine-tuning. Outside of research I ship open-source products end to end — most recently
-          <b>Schedule Buddy</b>, a local-first AI scheduler running on Windows, Android and the web.
-        </span>
-        <span class="lang-zh">
-          我是香港中文大学（深圳）数据科学专业二年级硕士生，研究方向为隐私保护的图数据分析。本科毕业于北京交通大学统计学专业（Rank 5/65）。目前的研究聚焦于面向去中心化图统计的局部差分隐私（LDP）——设计兼具严格隐私保证、闭式误差分析与高实用精度的算法。同时对机器学习系统与大语言模型微调也有广泛兴趣。研究之外，我也独立做开源产品的完整落地——最近的项目是<b>日程助手 Schedule Buddy</b>，一个本地优先的 AI 日程应用，Windows / 安卓 / 网页三端通用。
-        </span>
-      </p>
-
-      <div class="links">
-        <a class="badge" href="mailto:225040008@link.cuhk.edu.cn" data-copy="225040008@link.cuhk.edu.cn">✉️ <span class="copy-label">Email</span></a>
-        <a class="badge" href="https://arxiv.org/abs/2507.06508">📄 arXiv:2507.06508</a>
-        <a class="badge" href="https://github.com/Weltspace">⌥ GitHub</a>
-        <a class="badge" href="https://github.com/Weltspace/schedule-buddy/releases/latest">🚀 <span class="lang-en">Schedule Buddy</span><span class="lang-zh">日程助手</span></a>
-        <a class="badge" href="CV.html">⬇ <span class="lang-en">Curriculum Vitae</span><span class="lang-zh">个人简历</span></a>
-      </div>
-    </div>
-  </header>
-
-  <!-- ==================== 跑马灯 ==================== -->
-  <div class="ticker print-hide" aria-hidden="true">
-    <div class="ticker-track" id="ticker-track"></div>
   </div>
-
-  <main class="wrap">
-
-
-    <!-- ==================== 亮点 ==================== -->
-    <section id="highlights" class="reveal">
-      <div class="cards3">
-        <div class="card tilt">
-          <div class="icon">🔒</div>
-          <h3><span class="lang-en">Privacy Researcher</span><span class="lang-zh">隐私保护研究者</span></h3>
-          <ul>
-            <li><span class="lang-en">First-author paper under review at USENIX Security 2027</span><span class="lang-zh">第一作者论文在投 USENIX Security 2027</span></li>
-            <li><span class="lang-en">Local differential privacy for graph statistics, with closed-form error analysis</span><span class="lang-zh">局部差分隐私下的图统计，附闭式误差分析</span></li>
-            <li><span class="lang-en">Project leader of a National-Level Innovation Training Program (top 3/130)</span><span class="lang-zh">国家级大创项目负责人（结题 Top 3/130）</span></li>
-          </ul>
-        </div>
-
-        <div class="card tilt">
-          <div class="icon">⚙️</div>
-          <h3><span class="lang-en">ML Engineer</span><span class="lang-zh">机器学习工程</span></h3>
-          <ul>
-            <li><span class="lang-en">PyTorch, SFT / LoRA fine-tuning, Hugging Face Transformers</span><span class="lang-zh">PyTorch、SFT / LoRA 微调、Hugging Face Transformers</span></li>
-            <li><span class="lang-en">Hands-on: LLM fine-tuning, CNN from scratch, neural audio codecs</span><span class="lang-zh">实践经验：大模型微调、从零手写 CNN、神经音频编解码</span></li>
-          </ul>
-        </div>
-
-        <div class="card tilt">
-          <div class="icon">📐</div>
-          <h3><span class="lang-en">Statistics Foundation</span><span class="lang-zh">统计学根基</span></h3>
-          <ul>
-            <li><span class="lang-en">B.S. in Statistics, Beijing Jiaotong University (Rank 5/65)</span><span class="lang-zh">北京交通大学统计学本科（Rank 5/65）</span></li>
-            <li><span class="lang-en">Probability, mathematical statistics, stochastic processes, optimization</span><span class="lang-zh">概率论、数理统计、随机过程、最优化</span></li>
-          </ul>
-        </div>
-
-        <div class="card tilt">
-          <div class="icon">🛠️</div>
-          <h3><span class="lang-en">End-to-End Builder</span><span class="lang-zh">全栈独立开发</span></h3>
-          <ul>
-            <li><span class="lang-en">Shipped <b>Schedule Buddy</b> — Windows, Android and PWA from a single <b>~5.9k-LOC</b> codebase, written with AI coding agents from a spec I author and review</span><span class="lang-zh">独立交付<b>日程助手</b>：约 <b>5900 行</b>代码一套库，Windows / 安卓 / 网页三端，由我写需求并审查、编程助手实现</span></li>
-            <li><span class="lang-en">Own the product too: packaging, release pipeline, native platform bridges, offline-first design</span><span class="lang-zh">产品侧同样自己负责：打包、发布流水线、原生平台桥、离线优先设计</span></li>
-          </ul>
+</header>
+<main class="wrap">
+  <section id="intro" aria-labelledby="name">
+    <div class="lead">
+      <h1 id="name"><span class="latin">Jintao Guo</span><span class="chinese" lang="zh-CN">郭津涛</span></h1>
+      <p class="place"><svg class="ico " aria-hidden="true" viewBox="0 0 24 24"><use href="#i-loc"/></svg><span class="lang-en">Shenzhen, China</span><span class="lang-zh">中国深圳</span></p>
+      <div class="intro-text">
+        <p><span class="lang-en">I’m a second-year master’s student in Data Science at <a href="#education">The Chinese University of Hong Kong, Shenzhen</a>.</span><span class="lang-zh">我是<a href="#education">香港中文大学（深圳）</a>数据科学专业的二年级硕士生，本科毕业于北京交通大学统计学专业。</span></p>
+        <p><span class="lang-en">I study <a href="#research">local differential privacy</a> and <a href="#research">graph algorithms</a>. In my current work, I estimate how many triangles a social network contains without seeing anyone’s list of friends.</span><span class="lang-zh">我主要研究<a href="#research">局部差分隐私</a>和<a href="#research">图算法</a>。不公开任何人的好友列表，能否估计社交网络中有多少个三角形？</span></p>
+        <p><span class="lang-en">I also build open-source tools like <a href="#opensource">Schedule Buddy</a>, a local-first planner for Windows and Android.</span><span class="lang-zh">我也喜欢做开源软件。最近做的 <a href="#opensource">Schedule Buddy</a> 是一款本地优先的日程助手，支持 Windows 和安卓。</span></p>
+      </div>
+      <div class="contact-row">
+        <a href="mailto:225040008@link.cuhk.edu.cn" class="email-link" data-copy="225040008@link.cuhk.edu.cn" data-en="Copy email address" data-zh="复制邮箱地址" title="Copy email address"><svg class="ico " aria-hidden="true" viewBox="0 0 24 24"><use href="#i-email"/></svg><span class="lang-en">Email</span><span class="lang-zh">邮箱</span></a>
+        <a href="https://github.com/Weltspace"><svg class="ico " aria-hidden="true" viewBox="0 0 24 24"><use href="#i-github"/></svg>GitHub</a>
+        <a href="CV.html" target="_blank" rel="noopener"><svg class="ico " aria-hidden="true" viewBox="0 0 24 24"><use href="#i-cv"/></svg><span class="lang-en">CV</span><span class="lang-zh">简历</span></a>
+      </div>
+    </div>
+    <div class="album" role="group" aria-label="Portraits">
+      <div class="stack">
+        <button class="art" type="button" data-en="Next portrait" data-zh="换一张肖像" aria-label="Next portrait" title="Next portrait">
+          <span class="print third"><img src="photos/3.webp" width="537" height="716" alt=""></span>
+          <span class="print second"><img src="photos/2.webp" width="537" height="716" alt=""></span>
+          <span class="print first"><img src="photos/1.webp" width="537" height="716" fetchpriority="high" alt="Jintao Guo"></span>
+        </button>
+        <svg aria-hidden="true" class="rays" viewBox="0 0 54 55" fill="none">
+          <path d="M6 28Q9 18 12 6M22 32Q32 20 41 14M28 47Q38 44 50 43" stroke="currentColor" stroke-width="3.7" stroke-linecap="round"/>
+        </svg>
+        <div aria-hidden="true" class="note">
+          <svg viewBox="0 0 100 61" fill="none"><path d="M3 49C43 65 71 21 50 21 30 21 45 69 95 5M83 8L95 4 94 17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="lang-en">Click to flip!</span><span class="lang-zh">点我翻一张</span>
         </div>
       </div>
-    </section>
-
-    <!-- ==================== 教育 ==================== -->
-    <section id="education" class="reveal">
-      <div class="sec-head">
-        <span class="num">01</span>
-        <h2><span class="bar" aria-hidden="true"></span><span class="lang-en">Education</span><span class="lang-zh">教育背景</span></h2>
+      <div class="controls">
+        <button type="button" class="icon-btn" id="prev" data-en="Previous portrait" data-zh="上一张" aria-label="Previous portrait" title="Previous portrait"><svg class="ico " aria-hidden="true" viewBox="0 0 24 24"><use href="#i-prev"/></svg></button>
+        <output id="count" aria-live="polite"><b>01</b><span>/</span>12</output>
+        <button type="button" class="icon-btn" id="next" data-en="Next portrait" data-zh="下一张" aria-label="Next portrait" title="Next portrait"><svg class="ico " aria-hidden="true" viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
+        <span class="vr"></span>
+        <button type="button" class="icon-btn" id="all-art" aria-haspopup="dialog" data-en="All 12 portraits" data-zh="查看全部 12 张肖像" aria-label="All 12 portraits" title="All 12 portraits"><svg class="ico " aria-hidden="true" viewBox="0 0 24 24"><use href="#i-grid"/></svg></button>
       </div>
+    </div>
+  </section>
 
-      <div class="edu-timeline">
-        <div class="edu-item">
-          <div class="edu-row">
-            <span class="edu-school">The Chinese University of Hong Kong, Shenzhen</span>
-            <span class="edu-deg">
-              <span class="lang-en">— M.S. in Data Science</span>
-              <span class="lang-zh">— 数据科学硕士</span>
-            </span>
-            <span class="edu-time">2025.09 – 2027.07 <span class="lang-en">(expected)</span><span class="lang-zh">（在读）</span></span>
-          </div>
-          <div class="edu-detail">
-            <span class="lang-en">GPA 3.55/4.0 · Courses: Deep Learning, Machine Learning, Data Mining, Large Language Models, Stochastic Dynamic Programming</span>
-            <span class="lang-zh">GPA 3.55/4.0 · 主修：深度学习、机器学习、数据挖掘、大语言模型、随机动态规划</span>
-          </div>
+  <section id="research" class="chapter">
+    <h2><svg class="ico sketch" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-book"/></svg><span class="lang-en">Research</span><span class="lang-zh">科研成果</span></h2>
+    <article class="feature">
+      <div class="paper"><svg viewBox="0 0 276 170" aria-hidden="true" class="diagram">
+ <defs><filter id="ink" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency=".065" numOctaves="3" seed="8" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="2.8" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
+ <g filter="url(#ink)" stroke-linejoin="round">
+  <path d="M20 88l19 -53M20 88l55 -29M20 88l44 41M39 35l36 24M39 35l88 -2M75 59l52 -26M64 129l32 24M101 94l-5 59M101 94l51 -21M101 94l38 40M127 33l25 40M127 33l50 -15M152 73l25 -55M215 115l43 -29M215 115l31 32M203 50l42 -28M203 50l55 36M203 50l-26 -32M245 22l13 64M258 86l-12 61M96 153l43 -19M17 150l3 -62M17 150l47 -21" stroke="#647997" stroke-width="1.65" fill="none"/>
+  <path d="M75 59 64 129 101 94Z" fill="#accbff" stroke="#1b61ca" stroke-width="3"/>
+  <path d="M152 73 139 134 215 115 203 50Z" fill="#ffdac1" stroke="#d94e1f" stroke-width="3"/>
+  <circle cx="20" cy="88" r="5" fill="#fffef9" stroke="#354e73" stroke-width="1.9"/><circle cx="39" cy="35" r="5" fill="#fffef9" stroke="#354e73" stroke-width="1.9"/><circle cx="75" cy="59" r="7.5" fill="#245fc6" stroke="#184692" stroke-width="1.9"/><circle cx="64" cy="129" r="7.5" fill="#245fc6" stroke="#184692" stroke-width="1.9"/><circle cx="101" cy="94" r="7.5" fill="#245fc6" stroke="#184692" stroke-width="1.9"/><circle cx="127" cy="33" r="5" fill="#fffef9" stroke="#354e73" stroke-width="1.9"/><circle cx="152" cy="73" r="7.5" fill="#d56238" stroke="#a8431e" stroke-width="1.9"/><circle cx="139" cy="134" r="7.5" fill="#d56238" stroke="#a8431e" stroke-width="1.9"/><circle cx="215" cy="115" r="7.5" fill="#d56238" stroke="#a8431e" stroke-width="1.9"/><circle cx="203" cy="50" r="7.5" fill="#d56238" stroke="#a8431e" stroke-width="1.9"/><circle cx="245" cy="22" r="5" fill="#fffef9" stroke="#354e73" stroke-width="1.9"/><circle cx="258" cy="86" r="5" fill="#fffef9" stroke="#354e73" stroke-width="1.9"/><circle cx="246" cy="147" r="5" fill="#fffef9" stroke="#354e73" stroke-width="1.9"/><circle cx="96" cy="153" r="5" fill="#fffef9" stroke="#354e73" stroke-width="1.9"/><circle cx="177" cy="18" r="5" fill="#fffef9" stroke="#354e73" stroke-width="1.9"/><circle cx="17" cy="150" r="5" fill="#fffef9" stroke="#354e73" stroke-width="1.9"/>
+ </g></svg></div>
+      <div class="description">
+        <p class="meta"><span><span class="lang-en">Preprint</span><span class="lang-zh">预印本</span></span><i></i><span class="lang-en">July 2025</span><span class="lang-zh">2025 年 7 月</span></p>
+        <h3 lang="en"><a href="https://arxiv.org/abs/2507.06508">Locally Private Subgraph Counting via Noisy Adjacency Matrix and Differential Privacy on Randomized Data</a></h3>
+        <p class="byline"><span class="me">Jintao Guo</span>,
+          Ying&nbsp;Zhou,
+          GuiXun&nbsp;Luo,
+          Chao&nbsp;Li,
+          Yan&nbsp;Hu</p>
+        <p><span class="lang-en">We count triangles and four-cycles from randomized adjacency data under edge local differential privacy, without a trusted server or shuffler.</span><span class="lang-zh">我们使用随机化的邻接数据统计图中的三角形和四边形，在不依赖可信服务器或洗牌器的条件下满足边局部差分隐私。</span></p>
+        <div class="resources">
+          <a href="https://arxiv.org/abs/2507.06508"><svg class="ico " aria-hidden="true" viewBox="0 0 24 24"><use href="#i-cv"/></svg>arXiv</a>
+          <a href="https://arxiv.org/pdf/2507.06508">PDF</a>
+          <button id="cite-btn" aria-haspopup="dialog"><svg class="ico " aria-hidden="true" viewBox="0 0 24 24"><use href="#i-cite"/></svg>BibTeX</button>
         </div>
-
-        <div class="edu-item">
-          <div class="edu-row">
-            <span class="edu-school">Beijing Jiaotong University</span>
-            <span class="edu-deg">
-              <span class="lang-en">— B.S. in Statistics</span>
-              <span class="lang-zh">— 统计学学士</span>
-            </span>
-            <span class="edu-time">2021.09 – 2025.07</span>
-          </div>
-          <div class="edu-detail">
-            <span class="lang-en">GPA 3.72/4.0 · Rank 5/65 · Courses: Probability Theory, Mathematical Statistics, Stochastic Processes, Optimization</span>
-            <span class="lang-zh">GPA 3.72/4.0 · Rank 5/65 · 主修：概率论、数理统计、随机过程、最优化</span>
-          </div>
-        </div>
-      </div>
-    </section>
-    <!-- ==================== 科研 ==================== -->
-    <section id="research" class="reveal">
-      <div class="sec-head">
-        <span class="num">02</span>
-        <h2><span class="bar" aria-hidden="true"></span><span class="lang-en">Research</span><span class="lang-zh">科研</span></h2>
-      </div>
-
-      <div class="group-label"><span class="lang-en">In Submission</span><span class="lang-zh">在投</span></div>
-
-      <div class="pub">
-        <div class="pub-title">Locally Private Subgraph Counting via Noisy Adjacency Matrix and Differential Privacy on Randomized Data</div>
-
-        <div class="pub-authors">
-          <span class="me">Jintao Guo</span>,
-          Ying Zhou,
-          GuiXun Luo,
-          Chao Li,
-          Yan Hu
-        </div>
-
-        <div class="pub-status">
-          <span class="tag"><span class="lang-en">Under review</span><span class="lang-zh">在投</span></span>
-          <span class="lang-en">USENIX Security 2027 · Preprint on arXiv since July 2025</span>
-          <span class="lang-zh">USENIX Security 2027 · 2025 年 7 月起预印本见 arXiv</span>
-        </div>
-
-        <div class="pub-links">
-          <a href="https://arxiv.org/abs/2507.06508">arXiv</a>
-          <a href="https://anonymous.4open.science/r/Locally_Private_Subgraph_Counting_via_NAM_DPRD-A421/"><span class="lang-en">Code (anonymized for review)</span><span class="lang-zh">代码（匿名评审版）</span></a>
-        </div>
-
-        <p class="pub-desc">
-          <span class="lang-en">
+        <details><summary><svg class="ico " aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg><span class="lang-en">Methods and results</span><span class="lang-zh">研究方法与实验结果</span></summary><div class="details-body"><p><span class="lang-en">
             Subgraph counting (triangles, 4-cycles) is a fundamental primitive in graph analytics, yet existing
             edge-LDP protocols force a harsh trade-off between privacy trust assumptions, accuracy, and
             communication cost. I lead the design of a dual-framework architecture —
@@ -1813,11 +112,7 @@
           </span>
           <span class="lang-zh">
             子图计数（三角形、四边形）是图分析的基础原语，但现有 edge-LDP 协议在隐私信任假设、精度与通信开销之间难以兼顾。我主导设计了双框架架构——<b>噪声邻接矩阵（NAM）</b>与<b>随机化数据上的差分隐私（DPRD）</b>——在<i>不依赖任何可信服务器或 Shuffler</i> 的前提下实现严格的 edge-LDP 保证。
-          </span>
-        </p>
-
-        <ul>
-          <li>
+          </span></p><ul><li>
             <span class="lang-en"><b>Frameworks.</b> NAM reformulates private subgraph counting as algebraic estimation over randomized matrices; DPRD resolves the privacy-composition challenge when a later-round mechanism takes randomized data as input.</span>
             <span class="lang-zh"><b>框架。</b>NAM 将私有子图计数重构为随机化矩阵上的代数估计问题；DPRD 解决了后轮机制以随机化数据为输入时的隐私组合证明难题。</span>
           </li>
@@ -1836,39 +131,113 @@
           <li>
             <span class="lang-en"><b>My role.</b> Problem formulation, algorithm design, theoretical proofs, implementation, experiments, and paper writing, as first author and project leader of a National-Level Undergraduate Innovation Training Program (top 3 of 130 projects at completion).</span>
             <span class="lang-zh"><b>我的角色。</b>作为第一作者与国家级大创项目负责人（结题 Top 3/130），负责问题建模、算法设计、理论证明、代码实现、实验评估与论文写作。</span>
-          </li>
-        </ul>
-
-        <div class="kw">
-          <span>Edge Local Differential Privacy</span>
-          <span>Noisy Adjacency Matrix</span>
-          <span>DPRD</span>
-          <span>Subgraph Counting</span>
-          <span>MSE / Variance Analysis</span>
-          <span>GPU-accelerated Experiments</span>
+          </li></ul><p class="keywords">Edge Local Differential Privacy · Noisy Adjacency Matrix · DPRD · Subgraph Counting · MSE / Variance Analysis · GPU-accelerated Experiments</p></div></details>
+      </div>
+    </article>
+  </section>
+  <section id="projects" class="chapter">
+    <h2><svg class="ico sketch" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-projects"/></svg><span class="lang-en">Projects</span><span class="lang-zh">项目经历</span></h2>
+    <article id="opensource" class="feature">
+      <div class="paper"><svg viewBox="0 0 276 170" aria-hidden="true" class="diagram">
+ <g filter="url(#ink)" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" stroke="#264064">
+  <g transform="rotate(-6 127 85)">
+   <rect x="48" y="29" width="152" height="115" rx="9" fill="#afcdfb"/>
+   <rect x="43" y="24" width="152" height="115" rx="9" fill="#fffef9"/>
+   <path d="M43 54V33Q43 24 52 24h134q9 0 9 9v21Z" fill="#457bcd"/>
+   <path d="M73 16v18m44-18v18m44-18v18" stroke-width="6"/>
+   <path d="M73 15v16m44-16v16m44-16v16" stroke="white" stroke-width="2"/>
+   <path d="M76 54v85m29-85v85m29-85v85m29-85v85M43 82h152M43 110h152" stroke="#859cc2" stroke-width="1.35"/>
+   <path d="m82 69 5 5 10-11m16 6 5 5 10-11m-75 35 5 5 10-11" stroke="#2467ce" stroke-width="3"/>
+   <circle cx="120" cy="96" r="11" stroke="#ef6930"/>
+  </g>
+  <g transform="rotate(9 194 108)">
+   <circle cx="193" cy="109" r="41" fill="#f59454"/>
+   <circle cx="193" cy="109" r="34" fill="#fffef9"/>
+   <path d="M193 89v20l14 7" stroke-width="3"/>
+   <path d="M193 80v3M164 109h3m26 26v3m26-29h3" stroke-width="2"/>
+  </g>
+  <path d="m216 49 9-18m3 24 16-11m-10 21 16-2" stroke="#2763c6" stroke-width="3"/>
+ </g></svg></div>
+      <div class="description">
+        <p class="meta"><span><span class="lang-en">Open source</span><span class="lang-zh">个人开源项目</span></span><i></i>MIT · v3.2<i></i><span class="lang-en">Aug – Dec 2026</span><span class="lang-zh">2026 年 8 月至 12 月</span></p>
+        <h3><a href="https://github.com/Weltspace/schedule-buddy">Schedule Buddy<span class="lang-en"></span><span class="lang-zh"> · 日程助手</span></a></h3>
+        <p><span class="lang-en">I built a local-first calendar and memo app for Windows and Android. It stores your schedule on your devices, syncs over Wi-Fi with a QR code and can turn a sentence into a series of events.</span><span class="lang-zh">我做了一款 Windows 和安卓双端通用的日程与备忘录应用。日程保存在本地，在同一 Wi-Fi 下就能扫码同步，也可以用一句话批量创建日程。</span></p>
+        <div class="resources">
+          <a href="https://github.com/Weltspace/schedule-buddy"><svg class="ico " aria-hidden="true" viewBox="0 0 24 24"><use href="#i-github"/></svg>GitHub</a>
+          <a href="https://github.com/Weltspace/schedule-buddy/releases/latest"><span class="lang-en">Releases</span><span class="lang-zh">下载最新版本</span></a>
         </div>
-      </div>
-    </section>
-
-    <!-- ==================== 项目 ==================== -->
-    <section id="projects" class="reveal">
-      <div class="sec-head">
-        <span class="num">03</span>
-        <h2><span class="bar" aria-hidden="true"></span><span class="lang-en">Projects</span><span class="lang-zh">项目经历</span></h2>
-      </div>
-
-      <div class="proj">
-        <div class="proj-head">
-          <div class="proj-title">
-            <span class="lang-en">Fine-tuning LLMs to Solve the k-Secretary Problem</span>
-            <span class="lang-zh">微调大语言模型求解 k-Secretary 问题</span>
+        <details><summary><svg class="ico " aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg><span class="lang-en">How it works</span><span class="lang-zh">设计与实现</span></summary><div class="details-body"><p><span class="lang-en">
+            I maintain the Windows and Android versions from a shared codebase. The <b>Windows app</b> ships in a portable ZIP of about 22 MB and runs without installing Python or requesting administrator privileges. The <b>Android APK</b> is about 2 MB.
+</span>
+<span class="lang-zh">
+            我用一套代码维护 Windows 和安卓两个版本。<b>Windows 桌面版</b>的免安装压缩包约 22 MB，可以直接运行，无需安装 Python 或申请管理员权限。<b>安卓安装包</b>约 2 MB。</span></p><div class="sample"><div class="ai-msg me">
+            <span class="lang-en">“schedule a 30-min vocabulary session every morning for the next two weeks”</span>
+            <span class="lang-zh">「接下来两周每天早上背 30 分钟单词」</span>
           </div>
-          <span class="proj-tag"><span class="lang-en">Course · AI + OR</span><span class="lang-zh">课程项目 · AI + OR</span></span>
-          <span class="proj-date">2025.11 – 2026.01</span>
-        </div>
-        <div class="proj-stack">Qwen2.5-1.5B / 7B · SFT + LoRA</div>
-        <p class="proj-desc">
-          <span class="lang-en">
+          <div class="ai-msg ai">
+            <span class="lang-en"><b>AI assistant</b> — the LLM parses the intent, calls the app's own tools and creates
+              14 events at once — and can create, edit and organize memos too — with multi-turn follow-up for details
+              it needs.</span>
+            <span class="lang-zh"><b>AI 助手</b>——大模型解析意图、调用应用自身的工具，一次性创建 14 条日程，
+              也能创建、编辑与整理备忘录；信息不够时还能多轮追问补充细节。</span>
+          </div>
+          <div class="ai-msg ai">
+            <span class="lang-en"><b>AI insights</b> — one click aggregates the last week or month locally, then asks the
+              model for a summary, metric cards, charts, grounded findings and suggestions — plus overdue events and
+              the next 7 days, with follow-up Q&amp;A. Memo reading is off by default; nothing runs, and nothing costs
+              anything, until you press the button.</span>
+            <span class="lang-zh"><b>AI 分析</b>——一键在本地聚合近一周或近一月数据，再交给模型生成摘要、指标卡、
+              图表、关键发现与可执行建议，并附逾期日程、未来 7 天与继续追问。默认不读取备忘录内容；
+              不点「开始分析」就完全不调用，平时零消耗。</span>
+          </div>
+        </div><ul><li>
+            <span class="lang-en"><b>Development.</b> I design the architecture, research platform APIs and write the specifications. Claude Code and Codex generate most of the code. I review every change, debug the platform integrations and manage releases.</span>
+            <span class="lang-zh"><b>开发方式。</b>我负责架构设计、平台调研和需求文档，Claude Code 和 Codex 根据文档生成了大部分代码。我逐项审查改动，排查跨平台问题，并负责版本发布。</span>
+          </li>
+          <li>
+            <span class="lang-en"><b>Platform integration.</b> An offline Android WebView shell served
+              over a proper https origin via <b>WebViewAssetLoader</b> (so IndexedDB actually works), with native
+              bridges for the file picker and QR photo capture; Windows
+              <b>AppUserModelID</b> + <b>IPropertyStore</b> COM writes so one setting swaps the taskbar, tray, Start Menu
+              and desktop icons together; and the LLM tool-calling layer that turns a sentence into 14 events and
+              manages memos.</span>
+            <span class="lang-zh"><b>跨平台实现。</b>安卓端用 <b>WebViewAssetLoader</b> 在正规 https origin
+              加载离线 WebView 壳（否则 IndexedDB 不可用），并通过原生桥实现文件选择器与扫码拍照；
+              Windows 端用 <b>AppUserModelID</b> + <b>IPropertyStore</b> COM 写入，让一个设置同时替换任务栏、托盘、开始菜单
+              与桌面图标；还有把一句话变成 14 条日程、也能管理备忘录的 LLM 工具调用层。</span>
+          </li>
+          <li>
+            <span class="lang-en"><b>Phone sync without a cloud.</b> On the same Wi-Fi, the PC opens a short-lived LAN
+              endpoint — random port, one-time token, 10-minute TTL — and renders a QR code; the Android app scans it,
+              chooses PC → phone or phone → PC, and confirms before overwriting. The manual sync-file path
+              (export / import a JSON bundle through the Android share sheet) still works offline. Atomic self-healing
+              writes, de-duplicated reminders, and a bundled portable Python runtime so the release zip runs on a
+              machine that has never seen Python.</span>
+            <span class="lang-zh"><b>不依赖云端的手机同步。</b>同一 Wi-Fi 下，电脑开启一个短时局域网端点——
+              随机端口、一次性令牌、10 分钟有效——并显示二维码；安卓 App 扫码后选择「电脑 → 手机」或「手机 → 电脑」，
+              覆盖前会再次确认。原有的离线同步包方式（导出 / 导入 JSON，经安卓分享面板发到微信）仍然保留。
+              原子化自愈写入、提醒去重，且随包携带便携 Python 运行环境——让没装过 Python 的电脑也能直接用。</span>
+          </li></ul><p class="keywords">MIT License · <span class="lang-en">Zero-config, zero install</span><span class="lang-zh">零配置免安装</span> · Local-first · LLM Tool Calling · <span class="lang-en">Memos</span><span class="lang-zh">备忘录</span> · <span class="lang-en">QR Sync</span><span class="lang-zh">扫码同步</span> · <span class="lang-en">Multi-provider LLM</span><span class="lang-zh">多模型服务商</span> · Windows Toast · System Tray · Atomic Persistence · CSRF Protection · Heatmap Reports · Drag &amp; Drop · i18n CN / EN · <span class="lang-en">Built with AI coding agents</span><span class="lang-zh">AI 编程助手协作开发</span></p><pre class="install"><code>git clone https://github.com/Weltspace/schedule-buddy.git</code></pre><p><span class="lang-en">On Windows, extract the release and run <code>start_schedule_buddy.vbs</code>. On Android, install the APK from Releases. To sync, connect both devices to the same Wi-Fi and open Settings / Phone QR sync on the PC.</span><span class="lang-zh">Windows 版解压后运行 <code>start_schedule_buddy.vbs</code>。安卓版从发布页下载 APK 安装。两台设备连接同一 Wi-Fi 后，在电脑端的设置中打开手机扫码同步。</span></p></div></details>
+      </div>
+    </article>
+    <div class="projects-list">
+      <details class="course">
+        <summary><span class="when">2026.03 – 2026.04</span><span class="course-name"><span class="lang-en">Speech Prediction with Neural Audio Codec Tokens</span>
+            <span class="lang-zh">基于神经音频 Codec Token 的语音预测</span></span><svg class="ico " aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg></summary>
+        <div class="course-info"><p class="tools"><span class="lang-en">DL Final Project</span><span class="lang-zh">深度学习 Final Project</span> · PyTorch · EnCodec / FACodec · sequence prediction</p><p><span class="lang-en">
+            Convert speech waveforms into discrete tokens with EnCodec / FACodec and build a complete
+            "history token → future token" prediction pipeline. Trained sequence models are decoded back to audio
+            and evaluated with objective metrics (STOI, PESQ) plus subjective listening tests, summarizing how
+            token representation, generation length, model capacity and data scale affect quality.
+          </span>
+          <span class="lang-zh">
+            用 EnCodec / FACodec 将语音波形转为离散 token，构建「历史 token → 未来 token」预测任务及完整训练评测流水线；训练序列预测模型并解码回语音，以 STOI、PESQ 客观指标结合主观听感评估质量；总结 token 表示、生成长度、模型容量与数据规模对预测质量的影响。
+          </span></p></div>
+      </details>
+      <details class="course">
+        <summary><span class="when">2025.11 – 2026.01</span><span class="course-name"><span class="lang-en">Fine-tuning LLMs to Solve the k-Secretary Problem</span>
+            <span class="lang-zh">微调大语言模型求解 k-Secretary 问题</span></span><svg class="ico " aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg></summary>
+        <div class="course-info"><p class="tools"><span class="lang-en">Course · AI + OR</span><span class="lang-zh">课程项目 · AI + OR</span> · Qwen2.5-1.5B / 7B · SFT + LoRA</p><p><span class="lang-en">
             Formulate the k-Secretary problem as sequential accept/reject decisions for an LLM. Training sequences
             are generated from the optimal policy, with state variables (current candidate, past outcomes, remaining
             slots) injected into the prompt. Fine-tuned Qwen2.5 with SFT + LoRA and built a per-round evaluation
@@ -1877,22 +246,12 @@
           </span>
           <span class="lang-zh">
             将运筹学 k-Secretary 问题转化为 LLM 逐候选人「接受 / 拒绝」的顺序决策任务：基于最优策略生成训练序列，在 prompt 中注入当前候选人、历史结果、剩余名额等状态变量；使用 SFT + LoRA 微调 Qwen2.5 系列模型，搭建逐轮决策评测流程并计算序列级 reward。微调后模型显著优于未微调模型；期望收益低于 OR 最优策略，但部分设置下得分中位数更高。
-          </span>
-        </p>
-      </div>
-
-      <div class="proj">
-        <div class="proj-head">
-          <div class="proj-title">
-            <span class="lang-en">CNN &amp; ResNet Image Classification from Scratch</span>
-            <span class="lang-zh">从零手写 CNN 与 ResNet 图像分类</span>
-          </div>
-          <span class="proj-tag"><span class="lang-en">Deep Learning Course</span><span class="lang-zh">深度学习课程项目</span></span>
-          <span class="proj-date">2025.11 – 2026.01</span>
-        </div>
-        <div class="proj-stack">PyTorch / NumPy · FashionMNIST</div>
-        <p class="proj-desc">
-          <span class="lang-en">
+          </span></p></div>
+      </details>
+      <details class="course">
+        <summary><span class="when">2025.11 – 2026.01</span><span class="course-name"><span class="lang-en">CNN &amp; ResNet Image Classification from Scratch</span>
+            <span class="lang-zh">从零手写 CNN 与 ResNet 图像分类</span></span><svg class="ico " aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg></summary>
+        <div class="course-info"><p class="tools"><span class="lang-en">Deep Learning Course</span><span class="lang-zh">深度学习课程项目</span> · PyTorch / NumPy · FashionMNIST</p><p><span class="lang-en">
             Implement forward/backward passes, convolution, pooling, BatchNorm, residual connections and optimizers
             in pure NumPy, aligned in structure and training logic with PyTorch versions. Compare training stability,
             convergence speed and accuracy on FashionMNIST: ~91% for CNN and ~96% for ResNet, with loss/accuracy
@@ -1900,209 +259,27 @@
           </span>
           <span class="lang-zh">
             用 NumPy 从零实现前向 / 反向传播、卷积、池化、BatchNorm、残差连接与优化器，并与 PyTorch 框架版本对齐结构和训练逻辑；在 FashionMNIST 上对比两框架的训练稳定性、收敛速度与精度：CNN 约 91%，ResNet 约 96%；整理 loss / accuracy 曲线与混淆矩阵，分析模型容量、残差结构与训练细节的影响。
-          </span>
-        </p>
-      </div>
-
-      <div class="proj">
-        <div class="proj-head">
-          <div class="proj-title">
-            <span class="lang-en">Speech Prediction with Neural Audio Codec Tokens</span>
-            <span class="lang-zh">基于神经音频 Codec Token 的语音预测</span>
-          </div>
-          <span class="proj-tag"><span class="lang-en">DL Final Project</span><span class="lang-zh">深度学习 Final Project</span></span>
-          <span class="proj-date">2026.03 – 2026.04</span>
-        </div>
-        <div class="proj-stack">PyTorch · EnCodec / FACodec · sequence prediction</div>
-        <p class="proj-desc">
-          <span class="lang-en">
-            Convert speech waveforms into discrete tokens with EnCodec / FACodec and build a complete
-            "history token → future token" prediction pipeline. Trained sequence models are decoded back to audio
-            and evaluated with objective metrics (STOI, PESQ) plus subjective listening tests, summarizing how
-            token representation, generation length, model capacity and data scale affect quality.
-          </span>
-          <span class="lang-zh">
-            用 EnCodec / FACodec 将语音波形转为离散 token，构建「历史 token → 未来 token」预测任务及完整训练评测流水线；训练序列预测模型并解码回语音，以 STOI、PESQ 客观指标结合主观听感评估质量；总结 token 表示、生成长度、模型容量与数据规模对预测质量的影响。
-          </span>
-        </p>
-      </div>
-    </section>
-
-    <!-- ==================== 开源 ==================== -->
-    <section id="opensource" class="reveal">
-      <div class="sec-head">
-        <span class="num">04</span>
-        <h2><span class="bar" aria-hidden="true"></span><span class="lang-en">Open Source</span><span class="lang-zh">开源项目</span></h2>
-      </div>
-
-      <div class="proj flagship">
-        <div class="proj-head">
-          <div class="proj-title">
-            <span class="lang-en">Schedule Buddy — a local-first AI scheduler that runs on Windows, Android and the web</span>
-            <span class="lang-zh">Schedule Buddy — 本地优先的 AI 日程助手，Windows / 安卓 / 网页三端通用</span>
-          </div>
-          <span class="proj-tag"><span class="lang-en">Personal · MIT · v1.4</span><span class="lang-zh">个人 · MIT · v1.4</span></span>
-          <span class="proj-date">2026.08 – present</span>
-        </div>
-        <div class="proj-stack">Python · Flask · pywebview · Vanilla JS · PWA · Android WebView · LLM Tool Calling</div>
-
-        <p class="proj-desc">
-          <span class="lang-en">
-            A schedule app I own end to end — the product, the roadmap, the releases and the support. I write the
-            spec, drive the implementation with AI coding agents, and review every change; the hard problems I
-            solve myself. Shipped as a <b>Windows desktop app</b> (a ~22 MB portable zip — no installer, no Python,
-            no admin rights), a <b>~2 MB Android APK</b> and an <b>installable PWA</b>. Data — events, goals,
-            statistics — never leaves the device: no account, no server, no telemetry.
-          </span>
-          <span class="lang-zh">
-            一个我全程负责的应用——产品、路线图、发布与维护。我写需求文档，用 AI 编程助手驱动实现，并逐个审查改动；
-            真正难啃的骨头由我自己解决。已交付 <b>Windows 桌面版</b>（约 22MB 免安装压缩包——无需安装、无需 Python、
-            无需管理员权限）、<b>约 2MB 的安卓 APK</b>，以及<b>可安装的 PWA</b>。日程、目标与统计数据全部留在本机：
-            无账号、无服务器、无任何上传。
-          </span>
-        </p>
-
-        <div class="ai-demo">
-          <div class="ai-msg me">
-            <span class="lang-en">“schedule a 30-min vocabulary session every morning for the next two weeks”</span>
-            <span class="lang-zh">「接下来两周每天早上背 30 分钟单词」</span>
-          </div>
-          <div class="ai-msg ai">
-            <span class="lang-en"><b>AI assistant</b> — the LLM parses the intent, calls the app's own tools and creates
-              14 events at once, with multi-turn follow-up for details it needs.</span>
-            <span class="lang-zh"><b>AI 助手</b>——大模型解析意图、调用应用自身的工具，一次性创建 14 条日程，
-              信息不够时还能多轮追问补充细节。</span>
-          </div>
-          <div class="ai-msg ai">
-            <span class="lang-en"><b>AI insights</b> — one click aggregates weeks of history locally, then asks the model for
-              a completion heatmap, a completion-rate ring, charts, insights and suggestions. Nothing runs, and nothing
-              costs anything, until you press the button.</span>
-            <span class="lang-zh"><b>AI 分析</b>——一键在本地聚合数周历史，再交给模型生成完成热力图、完成率圆环、
-              图表、洞察与建议。不点「开始分析」就完全不调用，平时零消耗。</span>
-          </div>
-        </div>
-
-        <div class="devices" aria-hidden="true">
-          <div class="dev-desktop">
-            <div class="dev-chrome">
-              <i></i><i></i><i></i>
-              <span>schedule-buddy.exe</span>
-            </div>
-            <div class="dev-screen">
-              <div class="dev-row done"><b>07:30</b><i></i></div>
-              <div class="dev-row"><b>09:00</b><i></i></div>
-              <div class="dev-row"><b>14:00</b><i></i></div>
-              <div class="dev-row"><b>20:00</b><i></i></div>
-            </div>
-          </div>
-
-          <div class="sync">
-            <i></i><i></i><i></i><i></i>
-            <em>
-              <span class="lang-en">sync</span><span class="lang-zh">同步</span>
-            </em>
-          </div>
-
-          <div class="dev-phone">
-            <div class="screen">
-              <div class="p-row done"><u></u>07:30</div>
-              <div class="p-row"><u></u>09:00</div>
-              <div class="p-row"><u></u>14:00</div>
-              <div class="p-row"><u></u>20:00</div>
-            </div>
-          </div>
-        </div>
-
-        <ul class="proj-list">
-          <li>
-            <span class="lang-en"><b>AI-assisted build, human-owned.</b> Most of the code is written by coding agents
-              (Claude Code / Codex) from a spec I write. What stays mine: the architecture, the platform research
-              behind it, and every hard bug — which is most of the actual work.</span>
-            <span class="lang-zh"><b>AI 写码，人做主。</b>大部分代码由编程助手（Claude Code / Codex）按我写的需求文档生成。
-              属于我的部分：架构设计、背后的平台调研，以及每一个难啃的 bug——而这基本就是真正的工作量。</span>
-          </li>
-          <li>
-            <span class="lang-en"><b>The non-obvious problems I had to solve.</b> An offline Android WebView shell served
-              over a proper https origin via <b>WebViewAssetLoader</b> (so IndexedDB actually works), with native
-              bridges for the file picker, the system share sheet and one-tap WeChat import; Windows
-              <b>AppUserModelID</b> + <b>IPropertyStore</b> COM writes so one setting swaps the taskbar, tray, Start Menu
-              and desktop icons together; and the LLM tool-calling layer that turns a sentence into 14 events.</span>
-            <span class="lang-zh"><b>真正需要我自己解决的硬问题。</b>安卓端用 <b>WebViewAssetLoader</b> 在正规 https origin
-              加载离线 WebView 壳（否则 IndexedDB 不可用），并通过原生桥实现文件选择器、系统分享面板与微信一键导入；
-              Windows 端用 <b>AppUserModelID</b> + <b>IPropertyStore</b> COM 写入，让一个设置同时替换任务栏、托盘、开始菜单
-              与桌面图标；还有把一句话变成 14 条日程的 LLM 工具调用层。</span>
-          </li>
-          <li>
-            <span class="lang-en"><b>Cross-device without a server.</b> Data syncs as a portable JSON bundle passed around
-              like a file — on Android it goes out through the share sheet to WeChat and back in through the intent
-              filter. Atomic self-healing writes, CSRF-protected endpoints, de-duplicated reminders, and a bundled
-              portable Python runtime so the release zip runs on a machine that has never seen Python.</span>
-            <span class="lang-zh"><b>不依赖服务器的多端互通。</b>数据以可移植的 JSON 同步包流动，像传文件一样：
-              安卓端一键通过分享面板发到微信，收到后由 intent filter 直接导入。原子化自愈写入、CSRF 防护接口、
-              提醒去重，且随包携带便携 Python 运行环境——让没装过 Python 的电脑也能直接用。</span>
-          </li>
-        </ul>
-
-        <div class="feat">
-          <span>MIT License</span>
-          <span><span class="lang-en">Zero-config, zero install</span><span class="lang-zh">零配置免安装</span></span>
-          <span>Local-first</span>
-          <span>LLM Tool Calling</span>
-          <span>PWA / Offline</span>
-          <span>Windows Toast</span>
-          <span>System Tray</span>
-          <span>Atomic Persistence</span>
-          <span>CSRF Protection</span>
-          <span>Heatmap Reports</span>
-          <span>Drag &amp; Drop</span>
-          <span>i18n CN / EN</span>
-          <span><span class="lang-en">~6k LOC</span><span class="lang-zh">约 6000 行</span></span>
-          <span><span class="lang-en">Built with AI coding agents</span><span class="lang-zh">AI 编程助手协作开发</span></span>
-        </div>
-
-        <div class="term" style="margin-top:18px">
-          <div class="term-bar">
-            <i></i><i></i><i></i>
-            <em>README.md</em>
-          </div>
-          <div class="term-body">
-            <div><span class="p">$</span> git clone https://github.com/Weltspace/schedule-buddy.git</div>
-            <div><span class="d"># Windows: extract → double-click start_schedule_buddy.vbs</span></div>
-            <div><span class="d"># Android: grab the APK from Releases, tap to install</span></div>
-            <div><span class="d"># Web: open the GitHub Pages URL — or “Install to home screen”</span></div>
-            <div><span class="c">✓</span> MIT · 3 platforms · AI assistant &amp; insights · local-first</div>
-          </div>
-        </div>
-
-        <div class="pub-links">
-          <a href="https://github.com/Weltspace/schedule-buddy">GitHub</a>
-          <a href="https://github.com/Weltspace/schedule-buddy/releases/latest">
-            <span class="lang-en">Releases</span><span class="lang-zh">下载</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-
-    <!-- ==================== 荣誉 ==================== -->
-    <section id="awards" class="reveal">
-      <div class="sec-head">
-        <span class="num">05</span>
-        <h2><span class="bar" aria-hidden="true"></span><span class="lang-en">Awards</span><span class="lang-zh">荣誉奖项</span></h2>
-      </div>
-
-      <ul class="awards">
-        <li>
+          </span></p></div>
+      </details></div></section><section class="chapter" id="education"><h2><svg class="ico sketch" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-edu"/></svg><span class="lang-en">Education</span><span class="lang-zh">教育背景</span></h2><article class="school"><div class="when">2025.09 – 2027.07 <span class="lang-en">(expected)</span><span class="lang-zh">（在读）</span></div><div><h3><span class="lang-en">The Chinese University of Hong Kong, Shenzhen</span><span class="lang-zh">香港中文大学（深圳）</span></h3><div class="degree"><span class="lang-en">M.S. in Data Science</span>
+              <span class="lang-zh">数据科学硕士</span>
+            </div><p><span class="lang-en">GPA 3.55/4.0 · Courses: Deep Learning, Machine Learning, Data Mining, Large Language Models, Stochastic Dynamic Programming</span>
+            <span class="lang-zh">GPA 3.55/4.0 · 主修：深度学习、机器学习、数据挖掘、大语言模型、随机动态规划</span></p></div></article><article class="school"><div class="when">2021.09 – 2025.06</div><div><h3><span class="lang-en">Beijing Jiaotong University</span><span class="lang-zh">北京交通大学</span></h3><div class="degree"><span class="lang-en">B.S. in Statistics</span>
+              <span class="lang-zh">统计学学士</span>
+            </div><p><span class="lang-en">GPA 3.72/4.0 · Rank 5/65 · Courses: Probability Theory, Mathematical Statistics, Stochastic Processes, Optimization</span>
+            <span class="lang-zh">GPA 3.72/4.0 · Rank 5/65 · 主修：概率论、数理统计、随机过程、最优化</span></p></div></article></section>
+  <section id="awards" class="chapter">
+    <h2><svg class="ico sketch" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-award"/></svg><span class="lang-en">Awards</span><span class="lang-zh">荣誉奖项</span></h2>
+    <ul class="awards"><li>
           <span>
-            <span class="lang-en"><span class="hl">First Prize</span>, C/C++ Programming Group A, Beijing Division (Provincial) — Lanqiao Cup National Software and IT Talent Competition (14th, top 10% of participants)</span>
-            <span class="lang-zh"><span class="hl">一等奖</span>，蓝桥杯全国软件和信息技术专业人才大赛 C/C++ 程序设计 A 组 北京赛区（省赛）——第十四届（参赛者前 10%）</span>
+            <span class="lang-en"><span class="hl">First Prize</span>, C/C++ Programming Group A, Beijing Division (Provincial) — Lanqiao Cup National Software and IT Talent Competition (15th, top 10% of participants)</span>
+            <span class="lang-zh"><span class="hl">一等奖</span>，蓝桥杯全国软件和信息技术专业人才大赛 C/C++ 程序设计 A 组 北京赛区（省赛）——第十五届（参赛者前 10%）</span>
           </span>
           <span class="yr">2024</span>
         </li>
         <li>
           <span>
             <span class="lang-en"><span class="hl">Project Leader</span>, National-Level Undergraduate Innovation and Entrepreneurship Training Program — completed in the top 3 of 130 projects</span>
-            <span class="lang-zh"><span class="hl">项目负责人</span>，国家级大学生创新创业训练计划——结题 Top 3/130</span>
+            <span class="lang-zh"><span class="hl">项目负责人</span>，国家级大学生创新创业训练计划，结题 Top 3/130</span>
           </span>
           <span class="yr">2024</span>
         </li>
@@ -2119,22 +296,14 @@
             <span class="lang-zh">北京交通大学学习优秀奖学金（前 25%）</span>
           </span>
           <span class="yr">2021–2023</span>
-        </li>
-      </ul>
-    </section>
-
-    <!-- ==================== 技能 ==================== -->
-    <section id="skills" class="reveal">
-      <div class="sec-head">
-        <span class="num">06</span>
-        <h2><span class="bar" aria-hidden="true"></span><span class="lang-en">Skills</span><span class="lang-zh">专业技能</span></h2>
-      </div>
-
-      <div class="skills">
-        <div class="k"><span class="lang-en">Programming</span><span class="lang-zh">编程</span></div>
+        </li></ul>
+  </section>
+  <section id="skills" class="chapter">
+    <h2><svg class="ico sketch" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-code"/></svg><span class="lang-en">Skills</span><span class="lang-zh">专业技能</span></h2>
+    <div class="skills"><div class="k"><span class="lang-en">Programming</span><span class="lang-zh">编程</span></div>
         <div class="v">
-          <span class="lang-en">Python (proficient), C++, R, JavaScript, AI-Assisted Development (Vibe Coding)</span>
-          <span class="lang-zh">Python（熟练）、C++、R、JavaScript、AI 辅助编程（Vibe Coding）</span>
+          <span class="lang-en">Python (proficient), C++, R, JavaScript, AI-assisted development</span>
+          <span class="lang-zh">Python（熟练）、C++、R、JavaScript、AI 辅助编程</span>
         </div>
 
         <div class="k"><span class="lang-en">Deep Learning</span><span class="lang-zh">深度学习</span></div>
@@ -2151,8 +320,8 @@
 
         <div class="k"><span class="lang-en">Systems</span><span class="lang-zh">系统与工程</span></div>
         <div class="v">
-          <span class="lang-en">Flask, pywebview, PWA / Service Worker, IndexedDB, Android WebView, Windows COM (AUMID / IPropertyStore), Gradle packaging</span>
-          <span class="lang-zh">Flask、pywebview、PWA / Service Worker、IndexedDB、安卓 WebView、Windows COM（AUMID / IPropertyStore）、Gradle 打包</span>
+          <span class="lang-en">Flask, pywebview, IndexedDB, Android WebView, LAN QR sync, Windows COM (AUMID / IPropertyStore), Gradle packaging</span>
+          <span class="lang-zh">Flask、pywebview、IndexedDB、安卓 WebView、局域网扫码同步、Windows COM（AUMID / IPropertyStore）、Gradle 打包</span>
         </div>
 
         <div class="k"><span class="lang-en">Tools</span><span class="lang-zh">工具</span></div>
@@ -2163,439 +332,41 @@
 
         <div class="k"><span class="lang-en">Languages</span><span class="lang-zh">语言</span></div>
         <div class="v">
-          <span class="lang-en">Chinese (native); English (working proficiency — TOEFL 85, CET-6 524, all-English M.S. instruction)</span>
-          <span class="lang-zh">中文（母语）；英语（工作语言——TOEFL 85，CET-6 524，硕士阶段全英文教学）</span>
+          <span class="lang-en">Chinese (native); English (working proficiency — all-English M.S. instruction)</span>
+          <span class="lang-zh">中文（母语）；英语（工作语言——硕士阶段全英文教学）</span>
         </div>
       </div>
-    </section>
-
-    <!-- ==================== 联系 ==================== -->
-    <section id="contact" class="reveal">
-      <div class="sec-head">
-        <span class="num">07</span>
-        <h2><span class="bar" aria-hidden="true"></span><span class="lang-en">Contact</span><span class="lang-zh">联系方式</span></h2>
+  </section>
+  <section id="contact" class="chapter">
+    <h2><svg class="ico sketch" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-email"/></svg><span class="lang-en">Contact</span><span class="lang-zh">联系我</span></h2>
+    <div class="reach"><p>
+          <span class="lang-en">I’m applying to <b>PhD programs</b> and exploring roles in <b>algorithms, machine learning and data science</b>. I’d be happy to discuss research collaborations in differential privacy and graph learning.</span>
+          <span class="lang-zh">我正在申请<b>博士项目</b>，也在寻找<b>算法、机器学习和数据科学</b>方向的工作机会。欢迎联系我，聊聊差分隐私和图学习方面的研究合作。</span></p>
+      <div class="address">
+        <div><a href="mailto:225040008@link.cuhk.edu.cn">225040008@link.cuhk.edu.cn</a><button class="icon-btn" data-en="Copy email" data-zh="复制邮箱" aria-label="Copy email" title="Copy email" data-copy="225040008@link.cuhk.edu.cn"><svg class="ico " aria-hidden="true" viewBox="0 0 24 24"><use href="#i-copy"/></svg></button></div>
+        <div><a href="tel:+8617730653376">+86 177 3065 3376</a> <span><span class="lang-en">WeChat</span><span class="lang-zh">微信同号</span></span></div>
+        <div><span class="lang-en">Shenzhen, China</span><span class="lang-zh">中国深圳</span></div>
       </div>
-
-      <div class="contact-box">
-        <p>
-          <span class="lang-en">I am applying for <b>algorithm / machine learning / data science positions</b> and <b>PhD programs</b>, and I am always happy to discuss research collaborations on differential privacy and graph learning.</span>
-          <span class="lang-zh">我正在申请<b>算法 / 机器学习 / 数据科学岗位</b>与<b>博士项目</b>，欢迎讨论差分隐私与图学习相关的研究合作。</span>
-        </p>
-        <p style="margin-top:12px">
-          <span class="label"><span class="lang-en">Email</span><span class="lang-zh">邮箱</span></span>
-          <a href="mailto:225040008@link.cuhk.edu.cn">225040008@link.cuhk.edu.cn</a>
-        </p>
-        <p>
-          <span class="label"><span class="lang-en">Phone</span><span class="lang-zh">手机</span></span>
-          <span>+86 177 3065 3376</span>
-          <span style="color:var(--faint); font-size:13px">
-            <span class="lang-en">(WeChat)</span><span class="lang-zh">（微信同号）</span>
-          </span>
-        </p>
-        <p>
-          <span class="label"><span class="lang-en">Location</span><span class="lang-zh">地点</span></span>
-          <span class="lang-en">Shenzhen, China</span><span class="lang-zh">中国深圳</span>
-        </p>
-      </div>
-    </section>
-
-  </main>
-
-  <footer>
-    © 2026 Jintao Guo · <span class="lang-en">Last updated: September 2026</span><span class="lang-zh">最后更新：2026 年 9 月</span>
-    <div class="print-hide" style="margin-top:9px">
-      <span class="lang-en">Built from scratch — no frameworks, no tracking.</span>
-      <span class="lang-zh">从零手写 —— 无框架、无追踪。</span>
     </div>
-  </footer>
-
-  <button class="to-top" id="to-top" type="button" aria-label="Back to top">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M12 19V5M5 12l7-7 7 7"/>
-    </svg>
-  </button>
-
-  <script>
-    (function () {
-      var root = document.documentElement;
-
-      /* ---------- 语言切换 ---------- */
-      var langBtn = document.getElementById('lang-toggle');
-      function setLang(lang) {
-        var zh = lang === 'zh';
-        document.body.classList.toggle('zh', zh);
-        root.lang = zh ? 'zh-CN' : 'en';
-        langBtn.textContent = zh ? 'English' : '中文';
-        try { localStorage.setItem('site-lang', lang); } catch (e) {}
-      }
-      langBtn.addEventListener('click', function () {
-        setLang(document.body.classList.contains('zh') ? 'en' : 'zh');
-      });
-      var savedLang = null;
-      try { savedLang = localStorage.getItem('site-lang'); } catch (e) {}
-      setLang(savedLang === 'zh' ? 'zh' : 'en');
-
-      /* ---------- 主题切换 ---------- */
-      var themeBtn = document.getElementById('theme-toggle');
-      var themeMeta = document.querySelector('meta[name="theme-color"]');
-      themeBtn.addEventListener('click', function () {
-        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        root.setAttribute('data-theme', next);
-        try { localStorage.setItem('site-theme', next); } catch (e) {}
-        if (themeMeta) themeMeta.setAttribute('content', next === 'dark' ? '#0c1117' : '#ffffff');
-      });
-      if (themeMeta && root.getAttribute('data-theme') === 'dark') {
-        themeMeta.setAttribute('content', '#0c1117');
-      }
-
-      /* ---------- 移动端菜单 ---------- */
-      var burger = document.getElementById('burger');
-      var navLinks = document.getElementById('nav-links');
-      burger.addEventListener('click', function () {
-        var open = navLinks.classList.toggle('open');
-        burger.setAttribute('aria-expanded', String(open));
-      });
-      navLinks.addEventListener('click', function (e) {
-        if (e.target.closest('a')) {
-          navLinks.classList.remove('open');
-          burger.setAttribute('aria-expanded', 'false');
-        }
-      });
-
-      /* ---------- 滚动状态 ---------- */
-      var nav = document.getElementById('nav');
-      var toTop = document.getElementById('to-top');
-      var ticking = false;
-
-      var progress = document.getElementById('progress');
-      function onScroll() {
-        var y = window.pageYOffset || document.documentElement.scrollTop;
-        nav.classList.toggle('scrolled', y > 8);
-        toTop.classList.toggle('show', y > 640);
-
-        var doc = document.documentElement;
-        var max = doc.scrollHeight - window.innerHeight;
-        var pct = max > 0 ? Math.min(1, y / max) : 0;
-        if (progress) progress.style.width = (pct * 100).toFixed(2) + '%';
-
-        ticking = false;
-      }
-      window.addEventListener('scroll', function () {
-        if (!ticking) {
-          ticking = true;
-          window.requestAnimationFrame(onScroll);
-        }
-      }, { passive: true });
-      onScroll();
-
-      toTop.addEventListener('click', function () {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-
-      /* ---------- 入场动画 ---------- */
-      var reveals = document.querySelectorAll('.reveal');
-      if ('IntersectionObserver' in window) {
-        var io = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('in');
-              io.unobserve(entry.target);
-            }
-          });
-        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
-
-        Array.prototype.forEach.call(reveals, function (el) { io.observe(el); });
-      } else {
-        Array.prototype.forEach.call(reveals, function (el) { el.classList.add('in'); });
-      }
-
-      /* ================================================================
-         星座背景
-         ================================================================ */
-      (function () {
-        var cv = document.getElementById('constellation');
-        if (!cv || !cv.getContext) return;
-        var ctx = cv.getContext('2d');
-        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var dpr = Math.min(window.devicePixelRatio || 1, 2);
-        var w = 0, h = 0, pts = [], raf = null, visible = true;
-
-        function readColor() {
-          var dark = root.getAttribute('data-theme') === 'dark';
-          return {
-            node: dark ? '108, 182, 234' : '43, 134, 197',
-            line: dark ? 'rgba(108,182,234,' : 'rgba(43,134,197,'
-          };
-        }
-
-        function resize() {
-          w = window.innerWidth;
-          h = window.innerHeight;
-          cv.width = Math.floor(w * dpr);
-          cv.height = Math.floor(h * dpr);
-          cv.style.width = w + 'px';
-          cv.style.height = h + 'px';
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-          var n = Math.round(Math.min(78, Math.max(22, (w * h) / 26000)));
-          pts = [];
-          for (var i = 0; i < n; i++) {
-            pts.push({
-              x: Math.random() * w,
-              y: Math.random() * h,
-              vx: (Math.random() - 0.5) * 0.16,
-              vy: (Math.random() - 0.5) * 0.16,
-              r: 0.7 + Math.random() * 1.3
-            });
-          }
-        }
-
-        function frame() {
-          ctx.clearRect(0, 0, w, h);
-          var c = readColor();
-
-          for (var i = 0; i < pts.length; i++) {
-            var p = pts[i];
-            p.x += p.vx;
-            p.y += p.vy;
-            if (p.x < -30) p.x = w + 30;
-            if (p.x > w + 30) p.x = -30;
-            if (p.y < -30) p.y = h + 30;
-            if (p.y > h + 30) p.y = -30;
-          }
-
-          ctx.lineWidth = 1;
-          for (i = 0; i < pts.length; i++) {
-            for (var j = i + 1; j < pts.length; j++) {
-              var dx = pts[i].x - pts[j].x;
-              var dy = pts[i].y - pts[j].y;
-              var d2 = dx * dx + dy * dy;
-              if (d2 > 21000) continue;
-              var a = (1 - d2 / 21000) * 0.24;
-              ctx.strokeStyle = c.line + a.toFixed(3) + ')';
-              ctx.beginPath();
-              ctx.moveTo(pts[i].x, pts[i].y);
-              ctx.lineTo(pts[j].x, pts[j].y);
-              ctx.stroke();
-            }
-          }
-
-          for (i = 0; i < pts.length; i++) {
-            ctx.fillStyle = c.line + '0.42)';
-            ctx.beginPath();
-            ctx.arc(pts[i].x, pts[i].y, pts[i].r, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          if (visible && !reduce) raf = window.requestAnimationFrame(frame);
-        }
-
-        function start() {
-          if (raf) { window.cancelAnimationFrame(raf); raf = null; }
-          raf = window.requestAnimationFrame(frame);
-        }
-
-        resize();
-        start();
-
-        var rz;
-        window.addEventListener('resize', function () {
-          clearTimeout(rz);
-          rz = setTimeout(function () { resize(); if (reduce) frame(); }, 180);
-        }, { passive: true });
-
-        document.addEventListener('visibilitychange', function () {
-          visible = !document.hidden;
-          if (visible && !reduce) start();
-        });
-
-        root.addEventListener('click', function (e) {
-          if (e.target.closest('#theme-toggle') && reduce) frame();
-        });
-      })();
-
-      /* ================================================================
-         光标柔光
-         ================================================================ */
-      (function () {
-        var glow = document.getElementById('cursor-glow');
-        if (!glow) return;
-        if (window.matchMedia && (window.matchMedia('(hover: none)').matches || window.matchMedia('(pointer: coarse)').matches)) return;
-
-        var x = window.innerWidth / 2, y = window.innerHeight / 3;
-        var cx = x, cy = y, ticking = false;
-
-        function loop() {
-          cx += (x - cx) * 0.12;
-          cy += (y - cy) * 0.12;
-          glow.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0)';
-          ticking = false;
-        }
-
-        window.addEventListener('pointermove', function (e) {
-          x = e.clientX;
-          y = e.clientY;
-          document.body.classList.add('cursor-on');
-          if (!ticking) {
-            ticking = true;
-            window.requestAnimationFrame(loop);
-          }
-        }, { passive: true });
-
-        document.addEventListener('pointerleave', function () {
-          document.body.classList.remove('cursor-on');
-        });
-      })();
-
-      /* ================================================================
-         卡片光标跟随 + 微倾斜
-         ================================================================ */
-      (function () {
-        var canHover = !(window.matchMedia && (window.matchMedia('(hover: none)').matches || window.matchMedia('(pointer: coarse)').matches));
-        if (!canHover) return;
-
-        var tiltables = document.querySelectorAll('.card, .pub, .proj');
-        var raf = null, pending = null;
-
-        function apply() {
-          raf = null;
-          if (!pending) return;
-          for (var i = 0; i < pending.length; i++) {
-            var e = pending[i];
-            var el = e.el;
-            el.style.setProperty('--mx', e.x + 'px');
-            el.style.setProperty('--my', e.y + 'px');
-            if (el.classList.contains('tilt')) {
-              var r = el.getBoundingClientRect();
-              var px = (e.x - r.left) / r.width - 0.5;
-              var py = (e.y - r.top) / r.height - 0.5;
-              el.style.setProperty('--ry', (px * 5).toFixed(2) + 'deg');
-              el.style.setProperty('--rx', (-py * 5).toFixed(2) + 'deg');
-            }
-          }
-          pending = null;
-        }
-
-        Array.prototype.forEach.call(tiltables, function (el) {
-          el.addEventListener('pointermove', function (e) {
-            if (!pending) pending = [];
-            pending.push({ el: el, x: e.clientX, y: e.clientY });
-            if (!raf) raf = window.requestAnimationFrame(apply);
-          }, { passive: true });
-          el.addEventListener('pointerleave', function () {
-            if (el.classList.contains('tilt')) {
-              el.style.setProperty('--rx', '0deg');
-              el.style.setProperty('--ry', '0deg');
-            }
-          });
-        });
-      })();
-
-
-      /* ================================================================
-         跑马灯（双份内容实现无缝循环）
-         ================================================================ */
-      (function () {
-        var track = document.getElementById('ticker-track');
-        if (!track) return;
-
-        var words = {
-          en: ['LOCAL DIFFERENTIAL PRIVACY', 'SUBGRAPH COUNTING', 'SFT / LORA', 'USENIX SECURITY', 'PYTORCH', 'CLOSED-FORM MSE', 'LLM TOOL CALLING', 'PYWEBVIEW', 'PWA', 'ANDROID WEBVIEW', 'LOCAL-FIRST', 'FLASK', 'EDGE-LDP'],
-          zh: ['局部差分隐私', '子图计数', 'SFT / LORA 微调', 'USENIX SECURITY', 'PYTORCH', '闭式 MSE', 'LLM 工具调用', '桌面 / 安卓 / 网页三端', '本地优先', 'FLASK', 'EDGE-LDP', '开源 MIT']
-        };
-
-        function render() {
-          var list = words[document.body.classList.contains('zh') ? 'zh' : 'en'];
-          var html = '';
-          for (var pass = 0; pass < 2; pass++) {
-            for (var i = 0; i < list.length; i++) {
-              html += '<span>' + list[i] + '</span>';
-            }
-          }
-          track.innerHTML = html;
-        }
-        render();
-        document.getElementById('lang-toggle').addEventListener('click', function () {
-          setTimeout(render, 0);
-        });
-      })();
-
-      /* ================================================================
-         职位词轮播
-         ================================================================ */
-      (function () {
-        var box = document.getElementById('rotator');
-        if (!box) return;
-        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-        var words = {
-          en: ['Differential Privacy', 'Graph Algorithms', 'Machine Learning', 'LLM Fine-tuning', 'AI Engineering', 'Statistics'],
-          zh: ['差分隐私', '图算法', '机器学习', '大模型微调', 'AI 工程', '统计学习']
-        };
-
-        var i = 0, timer = null;
-        function paint() {
-          var list = words[document.body.classList.contains('zh') ? 'zh' : 'en'];
-          box.innerHTML = '<span class="slot"><span class="word">' + list[i % list.length] +
-            '</span></span><span class="caret"></span>';
-        }
-        function loop() {
-          paint();
-          i++;
-          timer = setTimeout(loop, 2200);
-        }
-
-        if (reduce) {
-          paint();
-        } else {
-          loop();
-          document.getElementById('lang-toggle').addEventListener('click', function () {
-            clearTimeout(timer);
-            i = 0;
-            loop();
-          });
-        }
-      })();
-
-      /* ================================================================
-         邮箱一键复制
-         ================================================================ */
-      (function () {
-        var label = document.querySelector('.copy-label');
-        if (!label) return;
-        var original = label.textContent;
-        var timer = null;
-
-        document.querySelectorAll('[data-copy]').forEach(function (el) {
-          el.addEventListener('click', function (e) {
-            e.preventDefault();
-            var text = el.getAttribute('data-copy');
-
-            var flash = function (ok) {
-              if (!ok) return;
-              label.textContent = document.body.classList.contains('zh') ? '已复制 ✓' : 'Copied ✓';
-              el.classList.add('copied');
-              clearTimeout(timer);
-              timer = setTimeout(function () {
-                label.textContent = original;
-                el.classList.remove('copied');
-              }, 1800);
-            };
-
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(text).then(function () { flash(true); }, function () {
-                window.location.href = 'mailto:' + text;
-              });
-            } else {
-              window.location.href = 'mailto:' + text;
-            }
-          });
-        });
-      })();
-
-      /* ---------- 滚动进度条随 onScroll 更新 ---------- */
-    })();
-  </script>
-
+  </section>
+</main>
+<footer><div class="wrap"><span>© 2026 Jintao Guo</span><span><span class="lang-en">Last updated in December 2026</span><span class="lang-zh">更新于 2026 年 12 月</span></span><a href="#top"><span class="lang-en">Back to top</span><span class="lang-zh">返回顶部</span></a></div></footer>
+<dialog id="gallery" aria-labelledby="gallery-title">
+  <div class="dialog-head"><h2 id="gallery-title"><span class="lang-en">Portraits</span><span class="lang-zh">肖像集</span></h2><button class="icon-btn dismiss" data-en="Close" data-zh="关闭" aria-label="Close" title="Close"><svg class="ico " aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button></div>
+  <div class="thumbs"><button type="button" class="thumb" data-id="1"><img src="photos/1.webp" alt="" width="537" height="716" loading="lazy" decoding="async"><span class="lang-en">Blue skies</span><span class="lang-zh">晴空</span></button><button type="button" class="thumb" data-id="2"><img src="photos/2.webp" alt="" width="537" height="716" loading="lazy" decoding="async"><span class="lang-en">Reading room</span><span class="lang-zh">午后书房</span></button><button type="button" class="thumb" data-id="3"><img src="photos/3.webp" alt="" width="537" height="716" loading="lazy" decoding="async"><span class="lang-en">Summer radio</span><span class="lang-zh">夏日电台</span></button><button type="button" class="thumb" data-id="4"><img src="photos/4.webp" alt="" width="537" height="716" loading="lazy" decoding="async"><span class="lang-en">Persimmons</span><span class="lang-zh">柿子红了</span></button><button type="button" class="thumb" data-id="5"><img src="photos/5.webp" alt="" width="537" height="716" loading="lazy" decoding="async"><span class="lang-en">By the fjord</span><span class="lang-zh">峡湾日落</span></button><button type="button" class="thumb" data-id="6"><img src="photos/6.webp" alt="" width="537" height="716" loading="lazy" decoding="async"><span class="lang-en">Water lilies</span><span class="lang-zh">睡莲池畔</span></button><button type="button" class="thumb" data-id="7"><img src="photos/7.webp" alt="" width="537" height="716" loading="lazy" decoding="async"><span class="lang-en">In profile</span><span class="lang-zh">几何侧影</span></button><button type="button" class="thumb" data-id="8"><img src="photos/8.webp" alt="" width="537" height="716" loading="lazy" decoding="async"><span class="lang-en">Wool scarf</span><span class="lang-zh">羊毛围巾</span></button><button type="button" class="thumb" data-id="9"><img src="photos/9.webp" alt="" width="537" height="716" loading="lazy" decoding="async"><span class="lang-en">Starry night</span><span class="lang-zh">星夜</span></button><button type="button" class="thumb" data-id="10"><img src="photos/10.webp" alt="" width="537" height="716" loading="lazy" decoding="async"><span class="lang-en">Paper hills</span><span class="lang-zh">纸上群山</span></button><button type="button" class="thumb" data-id="11"><img src="photos/11.webp" alt="" width="537" height="716" loading="lazy" decoding="async"><span class="lang-en">High tide</span><span class="lang-zh">海潮</span></button><button type="button" class="thumb" data-id="12"><img src="photos/12.webp" alt="" width="537" height="716" loading="lazy" decoding="async"><span class="lang-en">Citrus</span><span class="lang-zh">橘子汽水</span></button></div>
+</dialog>
+<dialog id="reference" aria-labelledby="cite-title">
+  <div class="dialog-head"><h2 id="cite-title">BibTeX</h2><button class="icon-btn dismiss" data-en="Close" data-zh="关闭" aria-label="Close" title="Close"><svg class="ico " aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button></div>
+  <pre id="bib">@misc{guo2025locallyprivate,
+  title = {Locally Private Subgraph Counting via Noisy Adjacency Matrix and Differential Privacy on Randomized Data},
+  author = {Guo, Jintao and Zhou, Ying and Luo, GuiXun and Li, Chao and Hu, Yan},
+  year = {2025},
+  eprint = {2507.06508},
+  archivePrefix = {arXiv},
+  url = {https://arxiv.org/abs/2507.06508}
+}</pre>
+  <button class="btn" data-copy="#bib"><svg class="ico " aria-hidden="true" viewBox="0 0 24 24"><use href="#i-copy"/></svg><span class="lang-en">Copy BibTeX</span><span class="lang-zh">复制 BibTeX</span></button>
+</dialog>
+<div id="notice" role="status" aria-live="polite"></div>
 </body>
 </html>
